@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prod-crzgames-website-frontend-deployment
+  namespace: prod-crzgames-website-frontend
+  labels:
+    app: prod-crzgames-website-frontend
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: prod-crzgames-website-frontend
+  template:
+    metadata:
+      labels:
+        app: prod-crzgames-website-frontend
+    spec:
+      containers:
+        - name: prod-crzgames-website-frontend
+          image: corentin35/crzgames-website-frontend:${TAG_VERSION}
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: '100m'
+              memory: '100Mi'
+            limits:
+              cpu: '200m'
+              memory: '200Mi'
+      imagePullSecrets:
+        - name: regcred

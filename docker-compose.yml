@@ -1,0 +1,27 @@
+version: "3.8"
+
+services:
+  crzgames_website-frontend:
+    container_name: crzgames_website-frontend
+    image: crzgames/website-frontend:develop
+    restart: always
+    build:
+      context: .
+      dockerfile: Dockerfile
+    tty: true
+    stdin_open: true
+    working_dir: /app
+    ports:
+      - "1450:1450"
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    command: npm run dev:docker
+    networks:
+      - app-network
+
+networks:
+  app-network:
+
+volumes:
+  node_modules:

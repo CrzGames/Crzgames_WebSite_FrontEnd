@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: prod-crzgames-website-frontend-service
+  namespace: prod-crzgames-website-frontend
+spec:
+  ports:
+    - port: 80
+      targetPort: 80
+  selector:
+    app: prod-crzgames-website-frontend

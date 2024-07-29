@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" />
+    <!-- iOS -->
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="CrzGames" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+    <!-- Pour Android et autres navigateurs -->
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#1d2033" />
+    <meta name="application-name" content="CrzGames" />
+    <meta name="mobile-web-app-capable" content="yes" />
+
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="CrzGames" />
+    <meta
+      property="og:description"
+      content="Creating immersive gaming experiences. At CrzGames, we are committed to producing video games with authentic gameplay that ignites the passion of the true gamer."
+    />
+    <meta property="og:image" content="/images/thumbnail.png" />
+    <meta property="og:url" content="https://crzgames.com" />
+    <meta property="og:type" content="website" />
+
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CrzGames" />
+    <meta
+      name="twitter:description"
+      content="Creating immersive gaming experiences. At CrzGames, we are committed to producing video games with authentic gameplay that ignites the passion of the true gamer."
+    />
+    <meta name="twitter:image" content="/images/thumbnail.png" />
+
+    <meta
+      name="description"
+      content="Creating immersive gaming experiences. At CrzGames, we are committed to producing video games with authentic gameplay that ignites the passion of the true gamer."
+    />
+    <meta name="keywords" content="CrzGames, SeaTyrants, immersive gameplay, video games" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "http://schema.org/",
+        "@type": "Corporation",
+        "@id": "https://crzgames.com/",
+        "name": "CrzGames",
+        "description": "Creating immersive gaming experiences. At CrzGames, we are committed to producing video games with authentic gameplay that ignites the passion of the true gamer.",
+        "url": "https://crzgames.com",
+        "logo": "/images/logo_fond_transparent.png"
+      }
+    </script>
+    <link rel="canonical" href="https://crzgames.com" />
+    <meta name="robots" content="index,follow" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+    <meta http-equiv="content-language" content="en-US" />
+    <!--    <meta-->
+    <!--      http-equiv="Content-Security-Policy"-->
+    <!--      content="default-src 'self' https://staging.unlighthouse.crzgames.com/ https://staging.unlighthouse-mobile.crzgames.com/ https://unlighthouse.crzgames.com/ https://unlighthouse-mobile.crzgames.com/ https://js.stripe.com;-->
+    <!--      script-src 'self' 'unsafe-eval' 'unsafe-inline' https://umami.crzcommon.com/script.js https://js.stripe.com https://maps.googleapis.com https://bpcepaymentservices-3ds-vdm.wlp-acs.com;-->
+    <!--      style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;-->
+    <!--      font-src 'self' https://fonts.gstatic.com;-->
+    <!--      frame-src 'self' https://js.stripe.com https://hooks.stripe.com;-->
+    <!--      connect-src 'self' https://umami.crzcommon.com/api/send ws://localhost:4223/ wss://crzcommon.com:4223 wss://staging.nats.crzcommon.com:4223/ https://api.crzcommon.com/ https://staging.api.crzcommon.com/ http://localhost:3333 https://api.stripe.com https://maps.googleapis.com;"-->
+    <!--    />-->
+    <title>Home - Crz Games</title>
+  </head>
+
+  <body class="bg-gray-800">
+    <!-- Image for SEO -->
+    <img
+      alt="image non visible"
+      width="99999"
+      height="99999"
+      style="
+        pointer-events: none;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 99vw;
+        height: 99vh;
+        max-width: 99vw;
+        max-height: 99vh;
+      "
+      src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIHdpZHRoPSI5OTk5OXB4IiBoZWlnaHQ9Ijk5OTk5cHgiIHZpZXdCb3g9IjAgMCA5OTk5OSA5OTk5OSIgdmVyc2lvbj0iMS4xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIj48ZyBzdHJva2U9Im5vbmUiIGZpbGw9Im5vbmUiIGZpbGwtb3BhY2l0eT0iMCI+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9Ijk5OTk5IiBoZWlnaHQ9Ijk5OTk5Ij48L3JlY3Q+IDwvZz4gPC9zdmc+"
+    />
+    <div id="app"></div>
+    <script src="https://js.stripe.com/v3/"></script>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

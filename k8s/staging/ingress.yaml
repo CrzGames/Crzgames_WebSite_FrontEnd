@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: staging-crzgames-website-frontend-ingress
+  namespace: staging-crzgames-website-frontend
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-production
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - staging.crzgames.com
+      secretName: staging-frontend-crzgames-tls
+  rules:
+    - host: staging.crzgames.com
+      http:
+        paths:
+          - pathType: Prefix
+            path: '/'
+            backend:
+              service:
+                name: staging-crzgames-website-frontend-service
+                port:
+                  number: 80

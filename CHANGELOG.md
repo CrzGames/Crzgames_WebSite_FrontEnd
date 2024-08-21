@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 (2024-08-21)
+
+
+### Features
+
+* init project and add all ([bea5745](https://github.com/CrzGames/Crzgames_WebSite_FrontEnd/commit/bea5745bfb9cebb1c25381ad8d2371b7cb957487))
+
 ## [1.24.0](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/compare/v1.23.2...v1.24.0) (2024-06-19)
 
 

@@ -1,5 +1,5 @@
 # Set version LTS
-FROM node:20.12.2
+FROM node:22.8.0
 
 # Copie du fichier .npmrc dans le conteneur
 #COPY .npmrc /root/.npmrc

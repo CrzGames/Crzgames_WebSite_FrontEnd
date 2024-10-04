@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   crzgames_website-frontend:
     container_name: crzgames_website-frontend

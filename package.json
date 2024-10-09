@@ -34,7 +34,7 @@
     "postinstall": "husky"
   },
   "dependencies": {
-    "@stripe/stripe-js": "^4.6.0",
+    "@stripe/stripe-js": "^4.8.0",
     "@vee-validate/i18n": "^4.13.2",
     "@vee-validate/rules": "^4.13.2",
     "@vueuse/core": "^11.1.0",

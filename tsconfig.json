@@ -1,11 +1,12 @@
 {
   "include": [
     "cypress/e2e/**/*.cy.ts",
+    "cypress/support/**/*.ts",
     "vitest/unit/**/*.spec.ts",
-    "src/**/*.ts",
-    "src/**/*.d.ts",
-    "src/**/*.vue",
-    "./**/*.ts"
+    "src/**/*.{ts,.d.ts,vue}",
+    "cypress.config.ts",
+    "vite.config.ts",
+    "tailwind.config.ts"
   ],
   "compilerOptions": {
     "target": "ESNext",

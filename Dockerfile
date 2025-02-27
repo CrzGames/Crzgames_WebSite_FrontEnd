@@ -1,8 +1,5 @@
 # Set version LTS
-FROM node:20.17.0
-
-# Copie du fichier .npmrc dans le conteneur
-#COPY .npmrc /root/.npmrc
+FROM node:22.14.0
 
 WORKDIR /app
 

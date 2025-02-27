@@ -1,5 +1,5 @@
 # Set version LTS
-FROM node:20.17.0 as build-stage
+FROM node:22.14.0 as build-stage
 
 # Copie du fichier .npmrc dans le container pour les package npm private
 #COPY .npmrc /root/.npmrc

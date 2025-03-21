@@ -3,17 +3,61 @@
     <h1 class="mx-4 mb-12 mt-24 text-center text-4xl font-bold text-white">CrzGames Launcher Download</h1>
     <div class="flex justify-center">
       <div class="w-[80%] sm:max-w-[700px]">
-        <p class="text-2xl font-bold leading-7 text-white">Latest release : {{ latestVersionLauncher }}</p>
-        <br />
-        <DownloadLauncher
-          v-for="download in downloads"
-          :key="download.title"
-          :icon="download.icon"
-          :title="download.title"
-          :subtitle="download.subtitle"
-          :nameFile="download.nameFile"
-          :typeFile="download.typeFile"
-        />
+        <p class="text-2xl font-bold leading-7 text-white mb-8">Latest release: {{ latestVersionLauncher }}</p>
+
+        <!-- Section Windows -->
+        <div class="mb-12">
+          <div class="flex items-center gap-4 mb-6">
+            <h2 class="text-3xl font-semibold text-white">Windows</h2>
+            <div class="flex-1 h-1 bg-yellow-500"></div>
+          </div>
+          <DownloadLauncher
+            v-for="(download, index) in downloads.filter(d => d.icon === 'windows')"
+            :key="download.title"
+            :icon="download.icon"
+            :title="download.title"
+            :subtitle="download.subtitle"
+            :nameFile="download.nameFile"
+            :typeFile="download.typeFile"
+            :is-first-in-section="index === 0"
+          />
+        </div>
+
+        <!-- Section macOS -->
+        <div class="mb-12">
+          <div class="flex items-center gap-4 mb-6">
+            <h2 class="text-3xl font-semibold text-white">macOS</h2>
+            <div class="flex-1 h-1 bg-yellow-500"></div>
+          </div>
+          <DownloadLauncher
+            v-for="(download, index) in downloads.filter(d => d.icon === 'apple')"
+            :key="download.title"
+            :icon="download.icon"
+            :title="download.title"
+            :subtitle="download.subtitle"
+            :nameFile="download.nameFile"
+            :typeFile="download.typeFile"
+            :is-first-in-section="index === 0"
+          />
+        </div>
+
+        <!-- Section Linux -->
+        <div class="mb-12">
+          <div class="flex items-center gap-4 mb-6">
+            <h2 class="text-3xl font-semibold text-white">Linux</h2>
+            <div class="flex-1 h-1 bg-yellow-500"></div>
+          </div>
+          <DownloadLauncher
+            v-for="(download, index) in downloads.filter(d => d.icon === 'linux')"
+            :key="download.title"
+            :icon="download.icon"
+            :title="download.title"
+            :subtitle="download.subtitle"
+            :nameFile="download.nameFile"
+            :typeFile="download.typeFile"
+            :is-first-in-section="index === 0"
+          />
+        </div>
       </div>
     </div>
   </div>
@@ -59,13 +103,6 @@ type DownloadConfig = {
 const downloads: DownloadConfig[] = [
   {
     icon: 'windows',
-    title: 'Windows x86',
-    subtitle: '(Windows 7+)',
-    typeFile: ['.msi', '.exe'],
-    nameFile: 'CrzGamesSetup_x86',
-  },
-  {
-    icon: 'windows',
     title: 'Windows x64',
     subtitle: '(Windows 7+)',
     typeFile: ['.msi', '.exe'],
@@ -74,7 +111,7 @@ const downloads: DownloadConfig[] = [
   {
     icon: 'windows',
     title: 'Windows arm64',
-    subtitle: '(Windows 10+)',
+    subtitle: '(Windows 10 (1709+), October 2017 or later)',
     typeFile: ['.msi', '.exe'],
     nameFile: 'CrzGamesSetup_arm64',
   },
@@ -100,11 +137,46 @@ const downloads: DownloadConfig[] = [
     nameFile: 'CrzGamesSetup_universal',
   },
   {
-    icon: 'ubuntu',
-    title: 'Linux x86_64',
-    subtitle: '(Ubuntu LTS 22.04+, Debian 11+)',
-    typeFile: ['.AppImage', '.deb', '.rpm'],
+    icon: 'linux',
+    title: 'Linux x86_64 (Debian/Ubuntu)',
+    subtitle: '(Debian 8+, Ubuntu 12.04+, Mint 13+, glibc 2.17+, kernel 3.2+)',
+    typeFile: ['.deb'],
     nameFile: 'CrzGamesSetup_x86_64',
+  },
+  {
+    icon: 'linux',
+    title: 'Linux x86_64 (Fedora/RHEL)',
+    subtitle: '(Fedora 20+, RHEL/CentOS 7+, Rocky/AlmaLinux 8+, openSUSE 13.1+, glibc 2.17+, kernel 3.2+)',
+    typeFile: ['.rpm'],
+    nameFile: 'CrzGamesSetup_x86_64',
+  },
+  {
+    icon: 'linux',
+    title: 'Linux x86_64 (Universal)',
+    subtitle: '(Any distro, glibc 2.17+, kernel 3.2+)',
+    typeFile: ['.AppImage'],
+    nameFile: 'CrzGamesSetup_x86_64',
+  },
+  {
+    icon: 'linux',
+    title: 'Linux arm64 (Debian/Ubuntu)',
+    subtitle: '(Debian 8+, Ubuntu 12.04+, Mint 13+, glibc 2.17+, kernel 4.1+)',
+    typeFile: ['.deb'],
+    nameFile: 'CrzGamesSetup_arm64',
+  },
+  {
+    icon: 'linux',
+    title: 'Linux arm64 (Fedora/RHEL)',
+    subtitle: '(Fedora 20+, RHEL/CentOS 7+, Rocky/AlmaLinux 8+, openSUSE 13.1+, glibc 2.17+, kernel 4.1+)',
+    typeFile: ['.rpm'],
+    nameFile: 'CrzGamesSetup_arm64',
+  },
+  {
+    icon: 'linux',
+    title: 'Linux arm64 (Universal)',
+    subtitle: '(Any distro, glibc 2.17+, kernel 4.1+)',
+    typeFile: ['.AppImage'],
+    nameFile: 'CrzGamesSetup_arm64',
   },
 ]
 

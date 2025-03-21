@@ -16,7 +16,6 @@ import { setMeta } from '@/plugins/crz-seo'
 import GamesCardsSection from '@/components/sections/GamesCardsSection.vue'
 import { useGameStore } from '@/stores/game.store'
 import { onMounted } from 'vue'
-import CrzGameCard from '@/components/common/cards/CrzGameCard.vue'
 
 /* SEO */
 setMeta({
@@ -24,7 +23,7 @@ setMeta({
 })
 
 /*STORE*/
-const gameStore = useGameStore()
+const gameStore: any = useGameStore()
 
 /* HOOKS */
 /**

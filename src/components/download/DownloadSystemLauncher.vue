@@ -1,26 +1,31 @@
 <template>
-  <div class="border-t"></div>
-  <div class="m-5 flex flex-col items-center justify-between sm:flex-row">
-    <div class="flex flex-col items-center gap-8 p-4 sm:flex-row">
-      <CrzIcon
-        :name="props.icon"
-        mode="fill"
-        :width="64"
-        :height="64"
-        view-box="0 0 512 512"
-        color="rgba(255, 255, 255, 0.5)"
-      />
-      <div>
-        <h1 class="text-xl font-semibold text-white">{{ props.title }}</h1>
-        <p class="text-white">{{ props.subtitle }}</p>
-        <select v-model="selectedType" class="custom-select">
+  <div v-if="!props.isFirstInSection" class="border-t-4 border-gray-600"></div>
+  <div class="m-5 flex flex-col items-center justify-between sm:flex-row gap-4 sm:gap-6">
+    <div class="flex flex-col items-center sm:flex-row gap-4 sm:gap-6 p-4 sm:p-5">
+      <div class="w-16 sm:w-20 flex-shrink-0 flex justify-center">
+        <CrzIcon
+          :name="props.icon"
+          mode="fill"
+          :width="64"
+          :height="64"
+          view-box="0 0 512 512"
+          color="rgba(255, 255, 255, 0.5)"
+        />
+      </div>
+      <div class="flex-1 min-w-0 text-center sm:text-left">
+        <h1 class="text-lg sm:text-xl font-semibold text-white mb-1 sm:mb-2">{{ props.title }}</h1>
+        <p class="text-white break-words text-sm sm:text-base mb-2 sm:mb-3">{{ props.subtitle }}</p>
+        <select
+          v-model="selectedType"
+          class="bg-yellow-500 text-black border-none py-1 px-2 rounded hover:opacity-80"
+        >
           <option v-for="type in props.typeFile" :key="type">{{ type }}</option>
         </select>
       </div>
     </div>
     <a :href="computedUrl" target="_blank">
-      <CrzButton class="w-full">
-        <span class="flex w-full items-center gap-2">
+      <CrzButton class="w-full sm:w-auto mt-2 sm:mt-0">
+        <span class="flex w-full items-center gap-2 justify-center">
           <CrzIcon name="download" mode="stroke" :width="20" :height="20" />
           Download
         </span>
@@ -41,6 +46,7 @@ const props = defineProps({
   subtitle: { type: String, required: true },
   nameFile: { type: String, required: true },
   typeFile: { type: Array as () => string[], required: true },
+  isFirstInSection: { type: Boolean, default: false }, // Nouvelle prop pour indiquer si c'est le premier élément de la section
 })
 
 /**

@@ -1,5 +1,11 @@
 <template>
   <div class="relative z-20 my-16 space-y-10 px-3 sm:px-7 xl:px-28">
+    <CrzLink
+        :to="'/news'"
+      >
+        <CrzIcon :width="20" :height="20" mode="stroke" name="chevron-left" />
+        All news
+    </CrzLink>
     <div class="flex w-full flex-col flex-wrap items-start justify-between gap-6 md:flex-row md:items-center">
       <h1 class="text-center text-2xl font-bold uppercase sm:text-left md:text-3xl">
         {{ title }}
@@ -39,9 +45,11 @@ import CrzGameCard from '@/components/common/cards/CrzGameCard.vue'
 import type { ComputedRef } from 'vue'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import type GameChangeLogModel from '@/core/models/GameChangeLogModel'
+import CrzLink from '@/components/common/core/CrzLink.vue'
+import CrzIcon from '@/components/common/ui/CrzIcon.vue'
 
 /* STORES */
-const gameChangeLogStore = useGameChangeLogStore()
+const gameChangeLogStore: any = useGameChangeLogStore()
 
 /* ROUTER and ROUTE */
 const route: RouteLocationNormalizedLoaded = useRoute()
@@ -75,7 +83,7 @@ const title: ComputedRef<string> = computed(() => {
 })
 
 /* HOOKS */
-onMounted(() => {
+onMounted((): void => {
   if (gameTitle) {
     gameChangeLogStore.fetchChangeLogsByGameTitle(gameTitle as string)
   }

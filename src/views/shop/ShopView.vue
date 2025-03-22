@@ -1,13 +1,13 @@
 <template>
   <div class="container relative mx-auto px-4 py-6">
-    <!-- Page Title -->
+    <!-- Titre de la page -->
     <h1 class="mb-4 text-center text-2xl font-bold uppercase md:text-3xl">Shop CrzGames</h1>
 
-    <!-- Search and Filter Section -->
+    <!-- Barre de recherche et filtres -->
     <div
       class="flex flex-col space-y-4 rounded-lg bg-gray-800 p-4 shadow md:flex-row md:items-center md:space-x-4 md:space-y-0 lg:flex lg:items-center lg:space-x-4"
     >
-      <!-- Search bar -->
+      <!-- Barre de recherche -->
       <CrzSearchBar
         :value="searchQuery"
         @update:value="searchQuery = $event"
@@ -15,7 +15,7 @@
         class="w-full flex-grow lg:w-1/2"
       />
 
-      <!-- Filter by category and game -->
+      <!-- Filtrer par catégorie et jeu -->
       <div
         class="flex w-full flex-wrap items-center justify-center lg:flex lg:w-auto lg:items-center lg:justify-start lg:space-x-4"
       >
@@ -44,11 +44,10 @@
       </div>
     </div>
 
-    <!-- Products Section -->
+    <!-- Section des produits + Spinner de chargement -->
     <div v-if="loadingProducts" class="flex h-screen items-center justify-center">
       <CrzSpinner class="mt-4" />
     </div>
-
     <ProductCardsSection v-if="!loadingProducts" :products="filteredProducts" class="mt-4" />
   </div>
 </template>
@@ -70,19 +69,53 @@ import router from '@/router'
 import CrzSpinner from '@/components/common/ui/CrzSpinner.vue'
 
 /* STORES */
-const cartStore = useCartStore()
+const cartStore: any = useCartStore()
 
 /* REFS */
+/**
+ * La valeur de la barre de recherche
+ * @type {Ref<string>}
+ */
 const searchQuery: Ref<string> = ref('')
+
+/**
+ * La catégorie de produit qui est actuellement sélectionnée pour le filtre
+ * @example 'GAME' | 'INGAME'
+ * @type {Ref<string>}
+ */
 const filterCategory: Ref<string> = ref('')
+
+/**
+ * Le jeu qui est actuellement sélectionné pour le filtre
+ * @type {Ref<string>}
+ */
 const selectedGame: Ref<string> = ref('')
+
+/**
+ * Liste des produits, donc jeux et items in-game
+ * à afficher dans la page
+ * @type {Ref<ProductModel[]>}
+ */
 const products: Ref<ProductModel[]> = ref([])
+
+/**
+ * Loader le temps de chargement des produits
+ * @type {Ref<boolean>}
+ */
 const loadingProducts: Ref<boolean> = ref(true)
 
-/* COMPUTED */
+/* COMPUTED REFS */
+/**
+ * Nombre d'items dans le panier
+ * @type {ComputedRef<number>}
+ */
 const cartItemCount: ComputedRef<number> = computed(() => cartStore.cartItemCount)
 
-const filteredProducts: ComputedRef<ProductModel[]> = computed(() => {
+/**
+ * Liste des produits filtrés selon la recherche, la catégorie et le jeu sélectionné
+ * @type {ComputedRef<ProductModel[]>}
+ */
+const filteredProducts: ComputedRef<ProductModel[]> = computed((): ProductModel[] => {
   return products.value.filter((product: ProductModel): boolean | undefined => {
     const matchesSearchQuery: boolean | undefined =
       !searchQuery.value ||
@@ -98,8 +131,11 @@ const filteredProducts: ComputedRef<ProductModel[]> = computed(() => {
   })
 })
 
-// Récupère une liste unique de jeux pour le filtre de sélection
-const uniqueGames: ComputedRef<GameModel[]> = computed(() => {
+/**
+ * Récupère une liste unique de jeux pour le filtre de sélection
+ * @type {ComputedRef<GameModel[]>}
+ */
+const uniqueGames: ComputedRef<GameModel[]> = computed((): GameModel[] => {
   const games: Map<number, GameModel> = new Map()
 
   products.value.forEach((product: ProductModel): void => {
@@ -111,14 +147,7 @@ const uniqueGames: ComputedRef<GameModel[]> = computed(() => {
   return Array.from(games.values())
 })
 
-const goToCheckoutPage: () => void = (): void => {
-  if (cartStore.cartItemCount === 0) {
-    notify.error('Your cart is empty')
-    return
-  }
-  router.push({ name: 'shop-checkout' })
-}
-
+/* HOOKS */
 /**
  * On mounted
  * Récupérer les produits
@@ -137,4 +166,19 @@ onMounted(async (): Promise<void> => {
     loadingProducts.value = false
   }
 })
+
+/* METHODS */
+/**
+ * Aller à la page de paiement si le panier n'est pas vide
+ * Sinon afficher une notification d'erreur en expliquant que le panier est vide
+ * @returns {void}
+ */
+const goToCheckoutPage: () => void = (): void => {
+  if (cartStore.cartItemCount === 0) {
+    notify.error('Your cart is empty')
+    return
+  }
+  
+  router.push({ name: 'shop-checkout' })
+}
 </script>

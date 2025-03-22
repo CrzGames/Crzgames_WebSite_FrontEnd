@@ -1,4 +1,5 @@
 <template>
+  <!-- Section qui affiche les jeux, pour pouvoir cliquer dessus et voir les changelogs de chaque jeu -->
   <GamesCardsSection
     :games="gameStore.games"
     routeName="newsGame"

@@ -27,6 +27,11 @@ import type { Router } from 'vue-router'
 import type { Ref } from 'vue'
 import CrzSpinner from '@/components/common/ui/CrzSpinner.vue'
 
+/* SEO */
+setMeta({
+  title: `Dashboard Game Manager`,
+})
+
 /* HOOKS */
 const router: Router = useRouter()
 
@@ -61,9 +66,4 @@ onMounted(async (): Promise<void> => {
 const goToCreateGame: () => Promise<void> = async (): Promise<void> => {
   await router.push({ name: 'dashboard/game-manager-create' })
 }
-
-/* SEO */
-setMeta({
-  title: `Dashboard Game Manager`,
-})
 </script>

@@ -12,11 +12,15 @@
       </CrzLink>
       <span class="text-gray-400">/</span>
     </div>
+
+    <!-- Titre de la page -->
     <div class="flex w-full flex-col flex-wrap items-start justify-between gap-6 md:flex-row md:items-center">
       <h1 class="text-center text-2xl font-bold uppercase sm:text-left md:text-3xl">
         {{ title }}
       </h1>
     </div>
+
+    <!-- Section qui affiche tous les changelogs d'un jeu -->
     <div
       class="grid grid-cols-2 items-start justify-center gap-3 sm:grid sm:grid-cols-2 md:grid-cols-3 md:gap-6 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7"
     >
@@ -58,11 +62,61 @@ import CrzIcon from '@/components/common/ui/CrzIcon.vue'
 const gameChangeLogStore: any = useGameChangeLogStore()
 
 /* ROUTER and ROUTE */
+/**
+ * Instance de la route actuelle
+ */
 const route: RouteLocationNormalizedLoaded = useRoute()
+
+/* PARAMS ROUTE */
+/**
+ * Récupération du titre du jeu dans les paramètres de la route
+ * @type {string | string[]}
+ */
 const gameTitle: string | string[] = route.params.gameTitle
 
+/* COMPUTED REFS */
+/**
+ * Liste des changelogs du jeu triés par ordre croissant
+ * via la fonction compareVersions
+ * @type {ComputedRef<GameChangeLogModel[]>}
+ */
+const sortedChangeLogs: ComputedRef<GameChangeLogModel[]> = computed(() => {
+  return [...gameChangeLogStore.gameChangeLogs].sort((a, b) => compareVersions(a.version, b.version))
+})
+
+/**
+ * Si le titre du jeu est défini via les paramètres de la route
+ * alors on affiche le titre du jeu suivi de "news and update"
+ * Sinon on affiche "Games news and update"
+ * @type {ComputedRef<string>}
+ */
+const title: ComputedRef<string> = computed(() => {
+  if (gameTitle) {
+    return `${gameTitle} news and update`
+  }
+
+  return 'Games news and update'
+})
+
+/* HOOKS */
+/**
+ * hook onMounted
+ * @returns {void}
+ */
+onMounted((): void => {
+  if (gameTitle) {
+    gameChangeLogStore.fetchChangeLogsByGameTitle(gameTitle as string)
+  }
+})
+
 /* METHODS */
-// Fonction pour comparer les versions, suppose la forme 'major.minor.patch'
+/**
+ * Permets de comparer les versions des changelogs des jeux
+ * pour les trier par ordre croissant (de la plus ancienne à la plus récente)
+ * @param {string} a - Version A
+ * @param {string} b - Version B
+ * @returns {number}
+ */
 const compareVersions: (a: string, b: string) => number = (a: string, b: string): number => {
   const partsA: number[] = a.split('.').map(Number)
   const partsB: number[] = b.split('.').map(Number)
@@ -74,24 +128,4 @@ const compareVersions: (a: string, b: string) => number = (a: string, b: string)
 
   return 0
 }
-
-/* COMPUTED */
-const sortedChangeLogs: ComputedRef<GameChangeLogModel[]> = computed(() => {
-  return [...gameChangeLogStore.gameChangeLogs].sort((a, b) => compareVersions(a.version, b.version))
-})
-
-const title: ComputedRef<string> = computed(() => {
-  if (gameTitle) {
-    return `${gameTitle} news and update`
-  }
-
-  return 'Games news and update'
-})
-
-/* HOOKS */
-onMounted((): void => {
-  if (gameTitle) {
-    gameChangeLogStore.fetchChangeLogsByGameTitle(gameTitle as string)
-  }
-})
 </script>

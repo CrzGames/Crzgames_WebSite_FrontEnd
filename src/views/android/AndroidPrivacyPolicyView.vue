@@ -2,7 +2,7 @@
   <main>
     <header>
       <h1>Privacy Policy</h1>
-      <p>Last updated: September 1, 2024</p>
+      <p>Last updated: April 22, 25</p>
     </header>
 
     <section>
@@ -100,7 +100,7 @@
 import { setMeta } from '@/plugins/crz-seo'
 import { DateTime } from 'luxon'
 
-/* SEO metadata */
+/* SEO */
 setMeta({
   title: 'Android Privacy Policy',
 })

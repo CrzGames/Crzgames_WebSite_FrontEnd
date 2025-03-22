@@ -1,8 +1,12 @@
 <template>
   <div class="relative z-20">
+    <!-- Titre de la page -->
     <h1 class="mx-4 mb-12 mt-24 text-center text-4xl font-bold text-white">CrzGames Launcher Download</h1>
+
+    <!-- Section de téléchargement du launcher -->
     <div class="flex justify-center">
       <div class="w-[80%] sm:max-w-[700px]">
+        <!-- La dernière version du launcher -->
         <p class="text-2xl font-bold leading-7 text-white mb-8">Latest release: {{ latestVersionLauncher }}</p>
 
         <!-- Section Windows -->
@@ -69,9 +73,7 @@ import { setMeta } from '@/plugins/crz-seo'
 import { onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
 
-/**
- * Set meta tags
- */
+/* SEO */
 setMeta({
   title: 'Download CrzGames Launcher',
 })

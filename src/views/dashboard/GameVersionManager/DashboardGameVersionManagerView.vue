@@ -26,7 +26,7 @@ import GameVersionsTable from '@/components/tables/GameVersionsTable.vue'
 import { setMeta } from '@/plugins/crz-seo'
 import CrzSpinner from '@/components/common/ui/CrzSpinner.vue'
 
-/* META */
+/* SEO */
 setMeta({
   title: 'Game Version Manager',
 })

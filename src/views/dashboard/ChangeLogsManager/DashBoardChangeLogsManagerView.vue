@@ -21,7 +21,7 @@ import CrzButton from '@/components/common/core/CrzButton.vue'
 import CrzIcon from '@/components/common/ui/CrzIcon.vue'
 import { setMeta } from '@/plugins/crz-seo'
 
-/* META */
+/* SEO */
 setMeta({
   title: 'Dashboard Game Changelogs Manager',
 })

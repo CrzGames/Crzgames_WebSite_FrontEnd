@@ -86,6 +86,7 @@ import CrzIcon from '@/components/common/ui/CrzIcon.vue'
 import CrzConfirmModal from '@/components/common/modals/CrzConfirmModal.vue'
 import type { iGameCommand } from '@/core/services/GameService'
 import { setMeta } from '@/plugins/crz-seo'
+
 /* SEO */
 setMeta({
   title: `Dashboard Game Manager`,

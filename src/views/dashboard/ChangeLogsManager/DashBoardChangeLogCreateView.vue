@@ -20,7 +20,7 @@ import { useGameChangeLogStore } from '@/stores/gameChangeLog.store'
 import ChangeLogForm from '@/components/forms/ChangeLogForm.vue'
 import { setMeta } from '@/plugins/crz-seo'
 
-/* META */
+/* SEO */
 setMeta({
   title: 'Create Change logs manager',
 })

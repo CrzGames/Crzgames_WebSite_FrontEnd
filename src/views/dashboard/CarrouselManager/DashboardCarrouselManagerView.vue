@@ -43,6 +43,11 @@ import type { Ref, ComputedRef } from 'vue'
 import CarrouselForm from '@/components/forms/CarrouselForm.vue'
 import { notify } from '@/plugins/notyf'
 
+/* SEO */
+setMeta({
+  title: `Dashboard Carrousel Manager`,
+})
+
 /* STORE */
 const bucketsStore = useBucketStore()
 const carouselsStore = useGameCarouselStore()
@@ -159,9 +164,4 @@ const saveCarousels = async () => {
   // Notification de succès
   notify.success('Carousels saved successfully')
 }
-
-/* SEO */
-setMeta({
-  title: `Dashboard Carrousel Manager`,
-})
 </script>

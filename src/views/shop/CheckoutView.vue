@@ -22,18 +22,20 @@ import OrderSummary from '@/components/shop/client/OrderSummary.vue'
 import router from '@/router'
 
 /* STORES */
-const cartStore = useCartStore()
+const cartStore: any = useCartStore()
 
 /* REFS */
+/**
+ * La liste des produits dans le panier
+ * @type {Ref<CartItem[]>}
+ */
 const cartItems: Ref<CartItem[]> = ref(cartStore.cartItems)
 
-/* METHODS */
-const handleCartUpdated = (): void => {
-  // Recharge le panier pour refléter les modifications
-  cartStore.loadCart()
-}
-
 /* HOOKS */
+/**
+ * hook onMounted
+ * @returns {void}
+ */
 onMounted((): void => {
   // Récupérer les cart item dans le panier via le store
   cartStore.loadCart()
@@ -44,10 +46,24 @@ onMounted((): void => {
   }
 })
 
-// Watch for changes in cart items and update the cartItems reference
+/* METHODS */
+/**
+ * Gère l'événement de mise à jour du panier,
+ * pour recharger le panier et refléter les modifications
+ */
+const handleCartUpdated: () => void = (): void => {
+  cartStore.loadCart()
+}
+
+/* WATCHERS */
+/**
+ * Watcher pour mettre à jour la liste des produits dans le panier
+ * @param {CartItem[]} newCartItems
+ * @returns {void}
+ */
 watch(
   () => cartStore.cartItems,
-  (newCartItems: CartItem[]) => {
+  (newCartItems: CartItem[]): void => {
     cartItems.value = newCartItems
   },
   { deep: true },

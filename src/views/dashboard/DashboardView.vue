@@ -9,11 +9,15 @@ import type { Router } from 'vue-router'
 import { onMounted } from 'vue'
 
 /* ROUTER */
+/**
+ * L'instance du router
+ * @type {Router}
+ */
 const router: Router = useRouter()
 
 /* HOOKS */
 /**
- * Redirect to the dashboard support page
+ * Redirige l'utilisateur vers la page de support du dashboard
  * @returns {Promise<void>}
  */
 onMounted(async (): Promise<void> => {

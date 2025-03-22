@@ -22,7 +22,7 @@ import { setMeta } from '@/plugins/crz-seo'
 import { notify } from '@/plugins/notyf'
 import GameChangeLogModel from '../../../core/models/GameChangeLogModel'
 
-/* META */
+/* SEO */
 setMeta({
   title: 'Update Change logs manager',
 })

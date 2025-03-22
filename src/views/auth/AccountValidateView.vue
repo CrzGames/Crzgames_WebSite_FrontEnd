@@ -33,22 +33,42 @@ import type { Ref } from 'vue'
 import CrzConfirmModal from '@/components/common/modals/CrzConfirmModal.vue'
 import AuthService from '@/core/services/AuthService'
 
-/* STORES */
-const authStore = useAuthStore()
-
-/* REFS */
-const email: Ref<string | undefined> = ref(undefined)
-const showModal: Ref<boolean> = ref(false)
-
 /* SEO */
 setMeta({
   title: 'Account Verification',
 })
 
+/* STORES */
+const authStore: any = useAuthStore()
+
+/* REFS */
+/**
+ * L'email de l'utilisateur à vérifier
+ * @type {Ref<string | undefined>}
+ */
+const email: Ref<string | undefined> = ref(undefined)
+
+/**
+ * Affiche la modal de confirmation de renvoi du code
+ * True si la modal est affichée, false sinon
+ * @type {Ref<boolean>}
+ */
+const showModal: Ref<boolean> = ref(false)
+
+/* HOOKS */
+/**
+ * onMounted hook
+ * @returns {Promise<void>}
+ */
+onMounted(async (): Promise<void> => {
+  // Récupère l'email de l'utilisateur à vérifier depuis l'url
+  email.value = new URLSearchParams(window.location.search).get('email') || authStore.tempVerifyEmail
+})
+
 /* METHODS */
 /**
- * Handle the verification of the account
- * @param {string} code - The code to verify the account
+ * Vérifie le code pour valider le compte
+ * @param {string} code - Le code de vérification
  * @returns {Promise<void>}
  */
 const handleVerify: (code: string) => Promise<void> = async (code: string): Promise<void> => {
@@ -63,19 +83,14 @@ const handleVerify: (code: string) => Promise<void> = async (code: string): Prom
   }
 }
 
+/**
+ * Renvoie un mail de code d'activation de compte
+ * @returns {Promise<void>}
+ */
 const resendMailCodeActivationAccount: () => Promise<void> = async (): Promise<void> => {
   if (!email.value) return
 
   await AuthService.resendNewCodeVerificationAccount(email.value)
   showModal.value = false
 }
-
-/* HOOKS */
-/**
- * When the component is mounted
- * @returns {Promise<void>}
- */
-onMounted(async (): Promise<void> => {
-  email.value = new URLSearchParams(window.location.search).get('email') || authStore.tempVerifyEmail
-})
 </script>

@@ -1,7 +1,9 @@
 <template>
-  <div
-    v-if="props.showFilters"
-    style="
+  <div>
+    <!-- Section des filtres (status et ordre de tri) -->
+    <div
+      v-if="props.showFilters"
+      style="
       display: flex;
       justify-content: center;
       align-items: center;
@@ -9,9 +11,9 @@
       background-color: #1e293b;
       border-radius: 8px;
     "
-  >
-    <div
-      style="
+    >
+      <div
+        style="
         background-color: #0f172a;
         padding: 10px;
         border-radius: 8px;
@@ -19,81 +21,84 @@
         gap: 20px;
         align-items: center;
       "
-    >
-      <div>
-        <label for="status-select" style="color: #c2c2c2; margin-right: 10px">Status:</label>
-        <select
-          id="status-select"
-          v-model="selectedStatus"
-          style="
+      >
+        <div>
+          <label for="status-select" style="color: #c2c2c2; margin-right: 10px">Status:</label>
+          <select
+            id="status-select"
+            v-model="selectedStatus"
+            style="
             background-color: #1e2229;
             color: white;
             border: 1px solid #343b48;
             padding: 5px 10px;
             border-radius: 4px;
           "
-        >
-          <option value="">All Statuses</option>
-          <option value="Open">Open</option>
-          <option value="Pending">Pending</option>
-          <option value="Closed">Closed</option>
-        </select>
-      </div>
-      <div>
-        <label for="sort-select" style="color: #c2c2c2; margin-right: 10px">Sort by:</label>
-        <select
-          id="sort-select"
-          v-model="selectedSortOrder"
-          style="
+          >
+            <option value="">All Statuses</option>
+            <option value="Open">Open</option>
+            <option value="Pending">Pending</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </div>
+        <div>
+          <label for="sort-select" style="color: #c2c2c2; margin-right: 10px">Sort by:</label>
+          <select
+            id="sort-select"
+            v-model="selectedSortOrder"
+            style="
             background-color: #1e2229;
             color: white;
             border: 1px solid #343b48;
             padding: 5px 10px;
             border-radius: 4px;
           "
-        >
-          <option value="desc">Most Recent First</option>
-          <option value="asc">Oldest First</option>
-        </select>
+          >
+            <option value="desc">Most Recent First</option>
+            <option value="asc">Oldest First</option>
+          </select>
+        </div>
       </div>
     </div>
+    <!-- End section des filtres -->
+
+    <!-- Tableau des tickets -->
+    <CrzTable
+      :showSearchBar="props.showSearchBar"
+      :load="props.load"
+      :items="filteredTickets"
+      :fields="dynamicFields"
+      :searchTerms="searchTerms"
+      @update:searchTerms="updateSearchTerms"
+    >
+      <template #id="{ item }">
+        <CrzLink :link="{ name: ticketRoute, params: { id: item.id } }"> #{{ item.id }} </CrzLink>
+      </template>
+
+      <template #ticket_statuses_id="{ item }">
+        <TicketStatusBadge
+          v-if="ticketStore.ticketStatusById(item.ticket_statuses_id)"
+          :status="ticketStore.ticketStatusById(item.ticket_statuses_id)?.name"
+        />
+      </template>
+
+      <template #ticket_categories_id="{ item }">
+        {{ ticketStore.ticketCategoryById(item.ticket_categories_id)?.name }}
+      </template>
+
+      <template #username="{ item }">
+        {{ item.user.username }}
+      </template>
+
+      <template #email="{ item }">
+        {{ item.user.email }}
+      </template>
+    </CrzTable>
   </div>
-
-  <CrzTable
-    :showSearchBar="props.showSearchBar"
-    :load="props.load"
-    :items="filteredTickets"
-    :fields="dynamicFields"
-    :searchTerms="searchTerms"
-    @update:searchTerms="updateSearchTerms"
-  >
-    <template #id="{ item }">
-      <CrzLink :link="{ name: ticketRoute, params: { id: item.id } }"> #{{ item.id }} </CrzLink>
-    </template>
-
-    <template #ticket_statuses_id="{ item }">
-      <TicketStatusBadge
-        v-if="ticketStore.ticketStatusById(item.ticket_statuses_id)"
-        :status="ticketStore.ticketStatusById(item.ticket_statuses_id)?.name"
-      />
-    </template>
-
-    <template #ticket_categories_id="{ item }">
-      {{ ticketStore.ticketCategoryById(item.ticket_categories_id)?.name }}
-    </template>
-
-    <template #username="{ item }">
-      {{ item.user.username }}
-    </template>
-
-    <template #email="{ item }">
-      {{ item.user.email }}
-    </template>
-  </CrzTable>
 </template>
 
 <script lang="ts" setup>
-import { onMounted, PropType, ref, Ref, watch } from 'vue'
+import { onMounted, ref, Ref, watch } from 'vue'
 import TicketModel from '@/core/models/TicketModel'
 import TicketStatusBadge from '@/components/support/TicketStatusBadge.vue'
 import { dateToStr } from '@/core/utils/dateUtils'

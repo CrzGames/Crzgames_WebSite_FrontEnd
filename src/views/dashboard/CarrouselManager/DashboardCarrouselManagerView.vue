@@ -1,7 +1,9 @@
 <template>
   <div class="pb-16 lg:max-w-[calc(100vw-256px)]">
+    <!-- Carrousels de CrzGames -->
     <CrzSwiper :carousels="carouselsStore.carouselItems" />
 
+    <!-- Bouton de sauvegarde des carrousels -->
     <div class="flex w-full items-center justify-end px-3 pt-10 md:px-5">
       <CrzButton :disabled="saveButtonIsDisabled" @click="saveCarousels">
         <span class="flex items-center gap-2">
@@ -11,6 +13,7 @@
       </CrzButton>
     </div>
 
+    <!-- Formulaires de carrousels -->
     <div class="grid grid-cols-1 gap-4 px-3 pt-10 md:px-5 2xl:grid-cols-2">
       <CarrouselForm
         v-for="(carousel, index) in carouselsStore.carouselFormCommands"
@@ -22,6 +25,8 @@
         @delete:carousel="deleteCarousel($event, index)"
       />
     </div>
+
+    <!-- Bouton d'ajout de carrousel -->
     <CrzButton class="mx-auto my-4" @click="addCarousel">
       <span class="flex items-center gap-2">
         <CrzIcon name="plus" />
@@ -30,6 +35,7 @@
     </CrzButton>
   </div>
 </template>
+
 <script lang="ts" setup>
 import { setMeta } from '@/plugins/crz-seo'
 import { computed, onMounted, ref } from 'vue'
@@ -49,35 +55,71 @@ setMeta({
 })
 
 /* STORE */
-const bucketsStore = useBucketStore()
-const carouselsStore = useGameCarouselStore()
+const bucketsStore: any = useBucketStore()
+const carouselsStore: any = useGameCarouselStore()
 
 /* REFS */
+/**
+ * Nom du bucket sélectionné par défaut
+ * @type {Ref<string>}
+ */
 const defaultBucketName: Ref<string> = ref('')
+
+/**
+ * Carrousels en cours d'édition (non sauvegardés)
+ * @type {Ref<iGameCarouselFormCommand[]>}
+ */
 const editingGameCarousels: Ref<iGameCarouselFormCommand[]> = ref([])
+
+/**
+ * Carrousels en cours de création (non sauvegardés)
+ * @type {Ref<iGameCarouselFormCommand[]>}
+ */
 const creatingGameCarousels: Ref<iGameCarouselFormCommand[]> = ref([])
+
+/**
+ * ID aléatoire pour les nouveaux carrousels
+ * @type {Ref<number>}
+ */
 const randomId: Ref<number> = ref(-1)
 
-/* COMPUTED */
+/* COMPUTED REFS */
+/**
+ * Vérifie si au moins un carrousel n'a pas d'image
+ * @type {ComputedRef<boolean>}
+ */
 const hasOneCarouselWithNoImage: ComputedRef<boolean> = computed(() => {
-  return carouselsStore.carouselFormCommands.some((carousel) => {
+  return carouselsStore.carouselFormCommands.some((carousel: iGameCarouselFormCommand): boolean => {
     return carousel.imagePathFilename === ''
   })
 })
 
-const saveButtonIsDisabled: ComputedRef<boolean> = computed(() => {
+/**
+ * Vérifie si le bouton de sauvegarde est désactivé
+ * par rapport a si les carrousels sont vides ou s'il y a au moins un carrousel sans image
+ * @type {ComputedRef<boolean>}
+ */
+const saveButtonIsDisabled: ComputedRef<boolean> = computed((): boolean => {
   return carouselsStore.carouselFormCommands.length === 0 || hasOneCarouselWithNoImage.value
 })
 
-/* MOUNTED */
-onMounted(async () => {
+/* HOOKS */
+/**
+ * onMounted hook
+ * @return {Promise<void>}
+ */
+onMounted(async (): Promise<void> => {
   await bucketsStore.getAllBuckets()
   await carouselsStore.getAllCarousels()
   defaultBucketName.value = bucketsStore.buckets[0]?.name ?? ''
 })
 
 /* METHODS */
-const addCarousel = () => {
+/**
+ * Ajoute un carrousel à la liste des carrousels de la ref : creatingGameCarousels
+ * @return {void}
+ */
+const addCarousel: () => void = (): void => {
   const newCarousel: iGameCarouselFormCommand = {
     id: randomId.value,
     title: '',
@@ -94,9 +136,15 @@ const addCarousel = () => {
   randomId.value -= 1
 }
 
-const updateCarousel = (carousel: iGameCarouselFormCommand, index: number) => {
+/**
+ * Met à jour un carrousel dans la liste des carrousels de la ref : creatingGameCarousels ou : editingGameCarousels
+ * @param {iGameCarouselFormCommand} carousel - Le carrousel à mettre à jour
+ * @param {number} index - L'index du carrousel dans la liste
+ * @return {void}
+ */
+const updateCarousel: (carousel: iGameCarouselFormCommand, index: number) => void = (carousel: iGameCarouselFormCommand, index: number): void => {
   if (carousel.id < 0) {
-    // Handling creation scenario locally
+    // Si l'ID est négatif, c'est un carrousel en cours de création
     const actualIndex = creatingGameCarousels.value.findIndex((c) => c.id === carousel.id)
     if (actualIndex !== -1) {
       creatingGameCarousels.value[actualIndex] = { ...creatingGameCarousels.value[actualIndex], ...carousel }
@@ -104,7 +152,7 @@ const updateCarousel = (carousel: iGameCarouselFormCommand, index: number) => {
       creatingGameCarousels.value.push(carousel)
     }
   } else {
-    // Handling update scenario locally
+    // Si l'ID est positif, c'est un carrousel en cours d'édition
     const actualIndex = editingGameCarousels.value.findIndex((c) => c.id === carousel.id)
     if (actualIndex !== -1) {
       editingGameCarousels.value[actualIndex] = { ...editingGameCarousels.value[actualIndex], ...carousel }
@@ -112,21 +160,39 @@ const updateCarousel = (carousel: iGameCarouselFormCommand, index: number) => {
       editingGameCarousels.value.push(carousel)
     }
   }
+
+  // Mettre à jour le carrousel dans le store
   carouselsStore.updateLocalCarousel(carousel, index)
 }
 
-const createCarousels = async () => {
+/**
+ * Crée les carrousels en base de données
+ * @return {Promise<void>}
+ */
+const createCarousels: () => Promise<void> = async (): Promise<void> => {
+  // Si aucun carrousel n'est en cours de création, on ne fait rien
   if (creatingGameCarousels.value.length === 0) return
-  const creatingPromises = creatingGameCarousels.value.map((carousel) => {
+
+  // Créer les carrousels localement et en base de données
+  const creatingPromises: iGameCarouselFormCommand[] = creatingGameCarousels.value.map((carousel: iGameCarouselFormCommand): void => {
     carouselsStore.addLocalCarousel(carousel)
-    return carouselsStore.createCarousel(carousel)
+    carouselsStore.createCarousel(carousel)
   })
+
+  // Attendre la fin de toutes les requêtes de création
   await Promise.all(creatingPromises)
 }
 
-const updateCarousels = async () => {
+/**
+ * Met à jour les carrousels en base de données
+ * @return {Promise<void>}
+ */
+const updateCarousels: () => Promise<void> = async (): Promise<void> => {
+  // Si aucun carrousel n'est en cours d'édition, on ne fait rien
   if (editingGameCarousels.value.length === 0) return
-  const updatingPromises = editingGameCarousels.value.map((carousel) =>
+
+  // Mettre à jour les carrousels en base de données
+  const updatingPromises: iGameCarouselFormCommand[] = editingGameCarousels.value.map((carousel: iGameCarouselFormCommand): void =>
     carouselsStore.updateCarousel(carousel.id, {
       title: carousel.title,
       content: carousel.content,
@@ -140,18 +206,32 @@ const updateCarousels = async () => {
       logoFilesId: carousel.logoFilesId ?? null,
     }),
   )
+
+  // Attendre la fin de toutes les requêtes de mise à jour
   await Promise.all(updatingPromises)
 }
 
-const deleteCarousel = async (carousel: iGameCarouselFormCommand, index: number): Promise<void> => {
+/**
+ * Supprime un carrousel de la liste des carrousels de la ref : creatingGameCarousels ou : editingGameCarousels
+ * @param {iGameCarouselFormCommand} carousel - Le carrousel à supprimer
+ * @param {number} index - L'index du carrousel dans la liste
+ * @return {Promise<void>}
+ */
+const deleteCarousel: (carousel: iGameCarouselFormCommand, index: number) => Promise<void> = async (carousel: iGameCarouselFormCommand, index: number): Promise<void> => {
+  // Supprimer le carrousel localement
   carouselsStore.removeLocalCarousel(index)
+
+  // Supprimer le carrousel en base de données si l'ID est positif, donc déjà existant
   if (carousel.id >= 0) {
-    // Assurez-vous que l'ID est valide avant d'envoyer une requête de suppression
     await carouselsStore.deleteCarousel(carousel.id)
   }
 }
 
-const saveCarousels = async () => {
+/**
+ * Sauvegarde les carrousels en base de données et réinitialise les états locaux
+ * @return {Promise<void>}
+ */
+const saveCarousels: () => Promise<void> = async (): Promise<void> => {
   // Créer de nouveaux carrousels
   await createCarousels()
 

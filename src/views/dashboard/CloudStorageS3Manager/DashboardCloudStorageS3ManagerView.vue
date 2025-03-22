@@ -1,4 +1,5 @@
 <template>
+  <!-- Composant de gestion des fichiers pour le stockage S3 -->
   <FileExplorer />
 </template>
 

@@ -52,7 +52,6 @@ export class ExchangeRatesAPIService extends BaseApiService {
           from: from.toUpperCase(),
           to: to.toUpperCase(),
           amount: amount,
-          date: DateTime.now().minus({ days: 1 }).toFormat('yyyy-MM-dd')
         },
       })
 

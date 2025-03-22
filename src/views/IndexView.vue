@@ -1,7 +1,15 @@
 <template>
-  <main class="overflow-x-hidden">
+  <main>
+    <!-- Carousel -->
     <CrzSwiper />
-    <GamesCardsSection :games="games" title="List of games" routeName="gameDetails" />
+
+    <!-- La liste des jeux -->
+    <GamesCardsSection v-if="!isLoadingGames" :games="games" title="List of games" routeName="gameDetails" />
+
+    <!-- Spinner de chargement, si les jeux sont en cours de chargement -->
+    <CrzSpinner v-if="isLoadingGames" />
+
+    <!-- Section de téléchargement du launcher -->
     <DownloadLauncherSection />
   </main>
 </template>
@@ -15,6 +23,7 @@ import { useGameStore } from '@/stores/game.store'
 import { onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
 import GameModel from '@/core/models/GameModel'
+import CrzSpinner from '@/components/common/ui/CrzSpinner.vue'
 
 /* SEO */
 setMeta({
@@ -22,15 +31,24 @@ setMeta({
 })
 
 /*STORE*/
-const gameStore = useGameStore()
+const gameStore: any = useGameStore()
 
 /* REFS */
+/**
+ * La liste des jeux à afficher
+ * @type {Ref<GameModel[]>}
+ */
 const games: Ref<GameModel[]> = ref([])
 
-/* HOOKS */
+/**
+ * Indique si les jeux sont en cours de chargement
+ * @type {Ref<boolean>}
+ */
+const isLoadingGames: Ref<boolean> = ref(true)
+
+/* HOOKS - CYCLE */
 /**
  * On mounted
- * Get all carousels and games from the store
  * @returns {Promise<void>}
  */
 onMounted(async (): Promise<void> => {
@@ -38,6 +56,8 @@ onMounted(async (): Promise<void> => {
     games.value = await gameStore.getAllGames()
   } catch (error: any) {
     console.error(error)
+  } finally {
+    isLoadingGames.value = false
   }
 })
 </script>

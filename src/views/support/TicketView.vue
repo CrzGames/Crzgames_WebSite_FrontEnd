@@ -25,21 +25,49 @@ import { useTicketResponseStore } from '@/stores/ticketResponse.store'
 import type TicketResponseModel from '@/core/models/TicketResponseModel'
 import SupportTicketInfosHeader from '@/components/support/SupportTicketInfosHeader.vue'
 import SupportTicketChat from '@/components/support/SupportTicketChat.vue'
-import { useAuthStore } from '@/stores/auth.store'
 import type { Router, RouteLocationNormalizedLoaded } from 'vue-router'
-import { useReferencialStore } from '@/stores/referencial.store'
 import CrzSpinner from '@/components/common/ui/CrzSpinner.vue'
 
 /* STORES */
-const referencialStore = useReferencialStore()
+const ticketStore: any = useTicketStore()
 
-/* ROUTER */
+/* ROUTER - ROUTE */
+/**
+ * Récupère l'instance de la route
+ * @type {RouteLocationNormalizedLoaded}
+ */
 const route: RouteLocationNormalizedLoaded = useRoute()
+
+/**
+ * Récupère l'instance du router
+ * @type {Router}
+ */
 const router: Router = useRouter()
 
+/* PARAMS ROUTE */
+/**
+ * Id du ticket
+ * @type {number}
+ */
+const ticketId: number = Number(route.params.id)
+
 /* REFS */
+/**
+ * Ticket actuel à afficher dans la vue
+ * @type {Ref<TicketModel | null>}
+ */
 const ticket: Ref<TicketModel | null> = ref(null)
+
+/**
+ * Réponses du ticket actuel
+ * @type {Ref<TicketResponseModel[] | null>}
+ */
 const ticketResponses: Ref<TicketResponseModel[] | null> = ref(null)
+
+/**
+ * Loader le temps de chargement des données
+ * @type {Ref<boolean>}
+ */
 const loading: Ref<boolean> = ref(true)
 
 /* HOOKS */
@@ -49,37 +77,30 @@ const loading: Ref<boolean> = ref(true)
  */
 onMounted(async (): Promise<void> => {
   try {
-    await Promise.all([referencialStore.fetchReferencials(), loadTicketAndResponses()])
-  } catch (e) {
-    console.error(e)
+    await Promise.all([ticketStore.getTicketCategoriesAndStatuses(), loadTicketAndResponses()])
+  } catch (error: any) {
+    console.error(error)
   } finally {
     loading.value = false
   }
 })
 
-const loadTicketAndResponses = async () => {
-  if (route.params.id) {
-    ticket.value = await useTicketStore().fetchTicketById(Number(route.params.id))
-    await checkIfAuthorized()
-    ticketResponses.value = await useTicketResponseStore().fetchTicketResponsesByTicketId(Number(route.params.id))
-  }
-}
-
 /* METHODS */
 /**
- * Vérifiez s'il s'agit d'un ticket de l'utilisateur connecté ou s'il est membre du support.
+ * Récupère le ticket et ses réponses associées
  * @returns {Promise<void>}
  */
-const checkIfAuthorized: () => Promise<void> = async (): Promise<void> => {
-  const ticketUser = ticket.value?.user
-  const connectedUser = useAuthStore().user
-  const authorized = ticketUser?.id === connectedUser?.id || connectedUser?.isSupport
-
-  if (!authorized) {
-    await router.push({ name: 'support' })
+const loadTicketAndResponses: () => Promise<void> = async (): Promise<void> => {
+  if (ticketId) {
+    ticket.value = await useTicketStore().fetchTicketById(ticketId)
+    ticketResponses.value = await useTicketResponseStore().fetchTicketResponsesByTicketId(ticketId)
   }
 }
 
+/**
+ * Permet de retourner à la page précédente
+ * @returns {void}
+ */
 const goBack: () => void = (): void => {
   router.go(-1)
 }

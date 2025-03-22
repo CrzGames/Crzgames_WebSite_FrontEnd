@@ -10,7 +10,7 @@
     </div>
 
     <SupportTicketInfosHeader v-if="ticket" :ticket="ticket" />
-    <SupportTicketChat v-if="ticket" :ticket="ticket" @update:ticket="loadTicketAndResponses" />
+    <SupportTicketChat v-if="ticket" :ticket="ticket" @update:ticket="loadTicket" />
   </div>
 </template>
 
@@ -20,40 +20,74 @@ import { useRoute } from 'vue-router'
 import { onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
 import type TicketModel from '@/core/models/TicketModel'
-import { useTicketResponseStore } from '@/stores/ticketResponse.store'
-import type TicketResponseModel from '@/core/models/TicketResponseModel'
 import SupportTicketInfosHeader from '@/components/support/SupportTicketInfosHeader.vue'
 import SupportTicketChat from '@/components/support/SupportTicketChat.vue'
 import { setMeta } from '@/plugins/crz-seo'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import router from '@/router'
 
+/* STORES */
+const ticketStore: any = useTicketStore()
+
 /* ROUTE */
+/**
+ * Récupère l'instance de la route
+ * @type {RouteLocationNormalizedLoaded}
+ */
 const route: RouteLocationNormalizedLoaded = useRoute()
 
-/* REFS */
-const ticket: Ref<TicketModel | null> = ref(null)
-const ticketResponses: Ref<TicketResponseModel[] | null> = ref(null)
+/* PARAMS ROUTE */
+/**
+ * Récupère l'id du ticket
+ * @type {number}
+ */
+const ticketId: number = Number(route.params.id)
 
-/* HOOKS */
-onMounted(async (): Promise<void> => {
-  await loadTicketAndResponses()
-})
+/* REFS */
+/**
+ * Le ticket à afficher de l'utilisateur
+ * @type {Ref<TicketModel | null>}
+ */
+const ticket: Ref<TicketModel | null> = ref(null)
 
 /* SEO */
 setMeta({
-  title: `Support Ticket #${route.params.id}`,
+  title: `Support Ticket #${ticketId}`,
+})
+
+/* HOOKS - CYCLE */
+/**
+ * Hook mounted
+ * @returns {Promise<void>}
+ */
+onMounted(async (): Promise<void> => {
+  /**
+   * Récupére la liste des catégories des tickets et des statuts des tickets
+  */
+  await ticketStore.getTicketCategoriesAndStatuses()
+
+  /**
+   * Charge le ticket
+  */
+  await loadTicket()
 })
 
 /* METHODS */
+/**
+ * Retourne à la page précédente
+ * @returns {void}
+ */
 const goBack: () => void = (): void => {
   router.go(-1)
 }
 
-const loadTicketAndResponses: () => Promise<void> = async (): Promise<void> => {
-  if (route.params.id) {
-    ticket.value = await useTicketStore().fetchTicketById(Number(route.params.id))
-    ticketResponses.value = await useTicketResponseStore().fetchTicketResponsesByTicketId(Number(route.params.id))
+/**
+ * Charge le ticket
+ * @returns {Promise<void>}
+ */
+const loadTicket: () => Promise<void> = async (): Promise<void> => {
+  if (ticketId) {
+    ticket.value = await useTicketStore().fetchTicketById(ticketId)
   }
 }
 </script>

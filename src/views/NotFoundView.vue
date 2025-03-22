@@ -1,8 +1,12 @@
 <template>
   <main class="error-page">
+    <!-- Contenue -->
     <div class="content">
+      <!-- Titre de l'erreur -->
       <h1 class="error-title">404</h1>
+      <!-- Message d'erreur -->
       <p class="error-message">Page not found</p>
+      <!-- Lien de retour à la page d'accueil -->
       <RouterLink class="home-link" to="/">Return to Home</RouterLink>
     </div>
   </main>

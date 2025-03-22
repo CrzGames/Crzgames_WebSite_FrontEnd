@@ -31,8 +31,8 @@
         label="Description"
         id="description"
         required
-        :value="gameChangeLog.content"
-        @input="gameChangeLog ? $emit('update:gameChangeLog', { ...gameChangeLog, content: $event }) : null"
+        :value="localContent"
+        @input="handleContentUpdate"
       />
       <CrzButton class="mt-2" :disabled="!meta.valid" :load="props.buttonLoading" type="submit">
         {{ props.buttonLoading ? 'Loading...' : 'Validate' }}
@@ -48,9 +48,10 @@ import { Form } from 'vee-validate'
 import WysiwygEditor from '@/components/ui/WysiwygEditor.vue'
 import CrzSelectGames from '@/components/inputs/SelectGame.vue'
 import type { PropType, Ref } from 'vue'
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import GameModel from '@/core/models/GameModel'
 import { useGameStore } from '@/stores/game.store'
+import { debounce } from 'lodash'
 
 type tGameChangeLog = {
   id?: number
@@ -73,6 +74,7 @@ const props = defineProps({
 
 /* REFS */
 const games: Ref<GameModel[]> = ref([])
+const localContent: Ref<string> = ref(props.gameChangeLog.content || '')
 
 /* STORE */
 const gameStore = useGameStore()
@@ -91,7 +93,22 @@ onMounted(async (): Promise<void> => {
   }
 })
 
+/* WATCH */
+watch(
+  () => props.gameChangeLog.content,
+  (newContent) => {
+    localContent.value = newContent || ''
+  }
+)
+
 /* METHODS */
+const handleContentUpdate = debounce((newContent: string) => {
+  localContent.value = newContent
+  if (props.gameChangeLog) {
+    emit('update:gameChangeLog', { ...props.gameChangeLog, content: newContent })
+  }
+}, 500) // Débounce de 500ms
+
 const submit = () => {
   emit('submit')
 }

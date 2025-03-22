@@ -1,11 +1,17 @@
 <template>
   <div class="relative z-20 my-16 space-y-10 px-3 sm:px-7 xl:px-28">
-    <CrzLink
-        :to="'/news'"
-      >
-        <CrzIcon :width="20" :height="20" mode="stroke" name="chevron-left" />
+    <!-- Navigation de retour -->
+    <div class="flex items-center gap-x-2 text-sm font-medium">
+      <CrzIcon :width="17" :height="17" mode="stroke" name="chevron-left" color="text-gray-400" />
+      <CrzLink to="/" class="flex items-center gap-x-2 text-yellow-400 hover:text-yellow-300 transition-colors duration-200">
+        <span>Home</span>
+      </CrzLink>
+      <span class="text-gray-400">/</span>
+      <CrzLink to="/news" class="text-yellow-400 hover:text-yellow-300 transition-colors duration-200">
         All news
-    </CrzLink>
+      </CrzLink>
+      <span class="text-gray-400">/</span>
+    </div>
     <div class="flex w-full flex-col flex-wrap items-start justify-between gap-6 md:flex-row md:items-center">
       <h1 class="text-center text-2xl font-bold uppercase sm:text-left md:text-3xl">
         {{ title }}

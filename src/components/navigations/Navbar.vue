@@ -73,7 +73,7 @@
                   <CrzIcon name="cart" mode="fill" :width="20" :height="20" />
                   Payment Orders
                 </NavBarItem>
-                <NavBarItem v-if="userIsConnected" to="/support" @click="onClickLink">
+                <NavBarItem v-if="userIsConnected && !user.isSupport" to="/support" @click="onClickLink">
                   <div class="relative-badge">
                     <CrzIcon name="mail" mode="fill" :width="20" :height="20" />
                     <!-- Pastille de notification -->

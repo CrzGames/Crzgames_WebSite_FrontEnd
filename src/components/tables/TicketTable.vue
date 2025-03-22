@@ -61,7 +61,6 @@
   </div>
 
   <CrzTable
-    v-if="props.tickets"
     :showSearchBar="props.showSearchBar"
     :load="props.load"
     :items="filteredTickets"
@@ -93,7 +92,6 @@ import TicketModel from '@/core/models/TicketModel'
 import TicketStatusBadge from '@/components/support/TicketStatusBadge.vue'
 import { dateToStr } from '@/core/utils/dateUtils'
 import { computed } from 'vue'
-import { useAuthStore } from '@/stores/auth.store'
 import CrzLink from '@/components/common/core/CrzLink.vue'
 import CrzTable from '@/components/common/core/CrzTable.vue'
 import { useRoute } from 'vue-router'
@@ -101,53 +99,21 @@ import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import type { ComputedRef } from 'vue'
 import { useTicketStore } from '@/stores/ticket.store'
 
-/* PROPS */
-const props = defineProps({
-  tickets: {
-    type: Array as PropType<TicketModel[]>,
-    required: true,
-  },
-  load: {
-    type: Boolean,
-    default: false,
-  },
-  showFilters: {
-    type: Boolean,
-    default: true,
-  },
-  showSearchBar: {
-    type: Boolean,
-    default: true,
-  },
-})
+/* STORE */
+const ticketStore: any = useTicketStore()
 
-/* REFS */
-const searchTerms: Ref<string | undefined> = ref('')
-const filteredTickets: Ref<TicketModel[]> = ref([])
-const selectedStatus: Ref<string> = ref('')
-const selectedSortOrder: Ref<string> = ref('desc') // 'desc' pour les plus récents en premier, 'asc' pour les plus anciens en premier
+/* DATA */
+/**
+ * Récupère l'instance de la route
+ * @type {RouteLocationNormalizedLoaded}
+ */
+const route: RouteLocationNormalizedLoaded = useRoute()
 
-/* COMPUTED */
-const ticketRoute: ComputedRef<'support-ticket' | 'dashboard/support-ticket'> = computed(() => {
-  const route: RouteLocationNormalizedLoaded = useRoute()
-  const authStore = useAuthStore()
-  const userIsSupport: boolean | undefined = authStore.user?.isSupport
-
-  // Vérifier si l'utilisateur est sur la route /support
-  if (route.path === '/support') {
-    return 'support-ticket'
-  }
-
-  // Logique existante pour d'autres routes
-  if (userIsSupport) {
-    return 'dashboard/support-ticket'
-  } else {
-    return 'support-ticket'
-  }
-})
-
-/*DATAS*/
-const fields = [
+/**
+ * Liste des champs à afficher dans le tableau
+ * @type {Field[]}
+ */
+const fields: Field[] = [
   {
     key: 'id',
     label: 'Ticket Number',
@@ -177,52 +143,164 @@ const fields = [
   },
 ]
 
-/* STORE */
-const ticketStore = useTicketStore()
+/* TYPES */
+/**
+ * @type {object} Field
+ * @property {string} key - Clé du champ
+ * @property {string} label - Libellé du champ
+ * @property {(value: any) => string} [formatValue] - Fonction de formatage de la valeur
+ */
+type Field = {
+  key: string
+  label: string
+  formatValue?: (value: any) => string
+}
+
+/**
+ * @type {object} TicketTableProps
+ * @property {boolean} load - Indique si le tableau doit être chargé
+ * @property {boolean} showFilters - Indique si les filtres doivent être affichés
+ * @property {boolean} showSearchBar - Indique si la barre de recherche doit être affichée
+ */
+type TicketTableProps = {
+  load: boolean
+  showFilters: boolean
+  showSearchBar: boolean
+}
+
+/* PROPS */
+const props: TicketTableProps = defineProps({
+  load: {
+    type: Boolean,
+    default: false,
+  },
+  showFilters: {
+    type: Boolean,
+    default: true,
+  },
+  showSearchBar: {
+    type: Boolean,
+    default: true,
+  },
+})
+
+/* REFS */
+/**
+ * Permet de stocker les termes de la recherche de l'utilisateur dans la barre de recherche
+ * @type {Ref<string | undefined>}
+ */
+const searchTerms: Ref<string> = ref('')
+
+/**
+ * Permet de stocker les tickets récupérés
+ * @type {Ref<TicketModel[] | undefined>}
+ */
+const tickets: Ref<TicketModel[] | undefined> = ref(undefined)
+
+/**
+ * Permet de stocker les tickets filtrés
+ * @type {Ref<TicketModel[]>}
+ */
+const filteredTickets: Ref<TicketModel[]> = ref([])
+
+/**
+ * Permet de stocker le statut sélectionné par l'utilisateur concernant le statut du ticket
+ * @type {Ref<string>}
+ */
+const selectedStatus: Ref<string> = ref('')
+
+/**
+ * Permet de stocker l'ordre de tri sélectionné par l'utilisateur
+ * 'desc' pour les plus récents en premier, 'asc' pour les plus anciens en premier
+ * @type {Ref<string>}
+ */
+const selectedSortOrder: Ref<string> = ref('desc')
+
+/* COMPUTED REFS */
+/**
+ * Vérifie si l'utilisateur est sur la route /dashboard/support ou /support
+ * @type {ComputedRef<'support-ticket' | 'dashboard/support-ticket'>}
+ */
+const ticketRoute: ComputedRef<'support-ticket' | 'dashboard/support-ticket'> = computed(() => {
+  if (route.path === '/support') {
+    return 'support-ticket'
+  } else {
+    return 'dashboard/support-ticket'
+  }
+})
 
 /* HOOKS */
+/**
+ * Hook mounted
+ * @returns {Promise<void>}
+ */
 onMounted(async (): Promise<void> => {
-  const route: RouteLocationNormalizedLoaded = useRoute()
+  /**
+   * Récupére la liste des catégories des tickets et des statuts des tickets
+   */
+  await ticketStore.getTicketCategoriesAndStatuses()
 
-  // Vérifier si l'utilisateur est sur la route /dashboard/support
-  if (route.path === '/dashboard/support') {
-    await ticketStore.fetchTickets()
-  } else {
-    await ticketStore.fetchUserTicket()
+  /**
+   * Si l'utilisateur est sur la route /dashboard/support, on charge tous les tickets
+   * Sinon, on charge uniquement les tickets de l'utilisateur connecté
+   */
+  if (ticketRoute.value === 'dashboard/support-ticket') {
+    tickets.value = await ticketStore.fetchTickets()
+  } else if (ticketRoute.value === 'support-ticket') {
+    tickets.value = await ticketStore.fetchUserTicket()
   }
 
-  // Initialisation des tickets filtrés
-  filteredTickets.value = props.tickets
-
-  // Filtrage des tickets
-  filterTicketsByEmailAndUsername()
+  /**
+   * On filtre les tickets par email et username, seulement si l'utilisateur 
+   * est sur la route /dashboard/support donc connecté en tant que support
+   * Sinon, on affiche tous les tickets de l'utilisateur connecté pour ces propres tickets
+   */
+  if (ticketRoute.value === 'dashboard/support-ticket') {
+    filterAndSortTickets()
+  } else {
+    if (!!tickets.value) {
+      filteredTickets.value = tickets.value
+    }
+  }
 })
 
 /* METHODS */
+/**
+ * Met à jour les termes de recherche de l'utilisateur
+ * @param {string} value - Valeur de la recherche
+ * @returns {void}
+ */
 const updateSearchTerms: (value: string) => void = (value: string): void => {
   searchTerms.value = value
-  filterTicketsByEmailAndUsername()
+  filterAndSortTickets()
 }
 
-// Méthode pour filtrer les ticket par email et username
-const filterTicketsByEmailAndUsername: () => void = (): void => {
-  let tempFiltered: TicketModel[] = props.tickets
+/**
+ * Filtre et trie les tickets selon les termes de recherche, 
+ * le statut sélectionné et l'ordre de tri sélectionné
+ * @returns {void}
+ */
+const filterAndSortTickets: () => void = (): void => {
+  if (!tickets.value) return
+
+  let filteredTicketsTmp: TicketModel[] = tickets.value
 
   if (searchTerms.value) {
     const searchTermLower: string = searchTerms.value.toLowerCase()
-    tempFiltered = tempFiltered.filter(
+    filteredTicketsTmp = filteredTicketsTmp.filter(
       (ticket: TicketModel) =>
         ticket.user.username.toLowerCase().includes(searchTermLower) ||
         ticket.user.email.toLowerCase().includes(searchTermLower),
     )
   }
 
+  // Filtrage des tickets selon le statut sélectionné
   if (selectedStatus.value) {
-    tempFiltered = tempFiltered.filter((ticket: TicketModel) => ticket?.status?.name === selectedStatus.value)
+    filteredTicketsTmp = filteredTicketsTmp.filter((ticket: TicketModel) => ticket?.status?.name === selectedStatus.value)
   }
 
-  // Tri des tickets selon la date de création
-  tempFiltered.sort((a: TicketModel, b: TicketModel): number => {
+  // Filtrage des tickets selon l'ordre de tri sélectionné
+  filteredTicketsTmp.sort((a: TicketModel, b: TicketModel): number => {
     if (selectedSortOrder.value === 'desc') {
       // @ts-ignore
       return new Date(b.created_at) - new Date(a.created_at)
@@ -232,10 +310,13 @@ const filterTicketsByEmailAndUsername: () => void = (): void => {
     }
   })
 
-  filteredTickets.value = tempFiltered
+  filteredTickets.value = filteredTicketsTmp
 }
 
 /* WATCHERS */
-// Mise à jour du filtrage lors du changement de statut ou d'ordre de tri
-watch([selectedStatus, selectedSortOrder], filterTicketsByEmailAndUsername)
+/**
+ * Watcher sur le statut sélectionné et l'ordre de tri sélectionné
+ * @returns {void}
+ */
+watch([selectedStatus, selectedSortOrder], filterAndSortTickets)
 </script>

@@ -52,13 +52,13 @@
 
 <script lang="ts" setup>
 import { setMeta } from '@/plugins/crz-seo'
-import { useReferencialStore } from '@/stores/referencial.store'
 import { onMounted, ref } from 'vue'
 import TicketCategoryModel from '@/core/models/TicketCategoryModel'
 import CreateTicketForm from '@/components/forms/CreateTicketForm.vue'
 import CrzLink from '@/components/common/core/CrzLink.vue'
 import type { Ref } from 'vue'
 import CrzSpinner from '@/components/common/ui/CrzSpinner.vue'
+import { useTicketStore } from '@/stores/ticket.store'
 
 /* SEO */
 setMeta({
@@ -66,12 +66,20 @@ setMeta({
 })
 
 /* STORES */
-const referencialStore = useReferencialStore()
+const ticketStore: any = useTicketStore()
 
 /* DATA */
+/**
+ * Email de contact
+ * @type {string}
+ */
 const email: string = 'support@crzgames.com'
 
 /* REFS */
+/**
+ * Liste des catégories de tickets
+ * @type {Ref<TicketCategoryModel[]>}
+ */
 const ticketCategories: Ref<TicketCategoryModel[]> = ref([])
 
 /* HOOKS */
@@ -80,7 +88,10 @@ const ticketCategories: Ref<TicketCategoryModel[]> = ref([])
  * @returns {Promise<void>}
  */
 onMounted(async (): Promise<void> => {
-  await referencialStore.fetchReferencials()
-  ticketCategories.value = referencialStore.ticketCategories
+  try {
+    ticketCategories.value = await ticketStore.getTicketCategories()
+  } catch (error: any) {
+    console.error(error)
+  }
 })
 </script>

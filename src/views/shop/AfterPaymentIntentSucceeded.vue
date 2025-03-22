@@ -34,11 +34,19 @@ import { onMounted } from 'vue'
 import { useCartStore } from '@/stores/cart.store'
 
 /* STORES */
-const authStore = useAuthStore()
-const cartStore = useCartStore()
+const authStore: any = useAuthStore()
+const cartStore: any = useCartStore()
 
 /* HOOKS */
+/**
+ * Hook onMounted
+ * @returns {void}
+ */
 onMounted((): void => {
+  /**
+   * Supprime le panier après le paiement 
+   * et supprime du localStorage
+   */
   cartStore.clearCart()
 })
 </script>

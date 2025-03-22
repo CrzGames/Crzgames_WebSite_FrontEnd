@@ -77,9 +77,20 @@ import TicketService from '@/core/services/TicketService'
 import { TicketStatus } from '@/core/enums/TicketStatus'
 import type { Ref } from 'vue'
 import { useAuthStore } from '@/stores/auth.store'
+import { notify } from '@/plugins/notyf'
+
+/* TYPES */
+/**
+ * Props du composant SupportTicketInfosHeader
+ * @type {object} Props
+ * @property {TicketModel | null} ticket - Le ticket à afficher
+ */
+type Props = {
+  ticket: TicketModel | null
+}
 
 /* PROPS */
-const props = defineProps({
+const props: Props = defineProps({
   ticket: {
     type: Object as PropType<TicketModel | null>,
     required: true,
@@ -87,9 +98,18 @@ const props = defineProps({
 })
 
 /* DATA */
+/**
+ * Status actuellement sélectionné pour le ticket
+ * @type {Ref<string>}
+ */
 const selectedStatus: Ref<string> = ref('')
 
 /* WATCHERS */
+/**
+ * Watcher sur le status du ticket, pour mettre à jour le status sélectionné
+ * @param {string | undefined} newStatus
+ * @returns {void}
+ */
 watch(
   () => props.ticket?.status?.name,
   (newStatus: string | undefined): void => {
@@ -101,6 +121,11 @@ watch(
 )
 
 /* METHODS */
+/**
+ * Met à jour le status du ticket
+ * @param {string} ticketStatusName
+ * @returns {Promise<void>}
+ */
 const updateTicketStatus: (ticketStatusName: string) => Promise<void> = async (
   ticketStatusName: string,
 ): Promise<void> => {
@@ -108,7 +133,8 @@ const updateTicketStatus: (ticketStatusName: string) => Promise<void> = async (
   try {
     const ticketUpdated: TicketModel = await TicketService.updateTicketByIdForStatus(props.ticket?.id, ticketStatusName)
     props.ticket.ticket_statuses_id = ticketUpdated.ticket_statuses_id
-  } catch (error) {
+    notify.success('Ticket status updated successfully')
+  } catch (error: any) {
     console.error(error)
   }
 }

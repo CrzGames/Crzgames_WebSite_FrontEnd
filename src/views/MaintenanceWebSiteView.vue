@@ -1,7 +1,10 @@
 <template>
   <main class="maintenance-page">
+    <!-- Content -->
     <div class="content">
+      <!-- Title -->
       <h1 class="maintenance-title">Site maintenance in progress</h1>
+      <!-- Message -->
       <p class="maintenance-message">
         We are currently performing an update to improve our services. <br />
         Please check back soon. <br />

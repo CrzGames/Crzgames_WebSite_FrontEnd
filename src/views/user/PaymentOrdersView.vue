@@ -1,15 +1,14 @@
-<!-- PaymentOrdersView.vue -->
 <template>
-  <div class="relative mx-auto max-w-4xl px-4 py-6">
-    <!-- Page Title -->
+  <main class="relative mx-auto max-w-4xl px-4 py-6">
+    <!-- Titre de la page -->
     <h1 class="mb-4 text-center text-2xl font-bold uppercase md:text-3xl">Payment Orders</h1>
 
-    <!-- Loading Spinner -->
+    <!-- Spinner de chargement -->
     <div v-if="loading" class="flex h-96 items-center justify-center">
       <CrzSpinner />
     </div>
 
-    <!-- Orders Table -->
+    <!-- Tableau des commandes -->
     <CrzTable :items="orders" :fields="fields" v-else>
       <template #id="{ item }">
         {{ item.id }}
@@ -23,7 +22,9 @@
         {{ dateToStr(item.created_at) }}
       </template>
 
-      <template #total_price="{ item }"> {{ item.total_price.toFixed(2) }} €<!--{{ item.currency }} --> </template>
+      <template #total_price="{ item }"> 
+        {{ item.total_price.toFixed(2) }} €
+      </template>
 
       <template #actions="{ item }">
         <CrzButton @click="openOrderDetails(item.id)">
@@ -32,10 +33,11 @@
       </template>
     </CrzTable>
 
+    <!-- Modal concernant les détails de la commande -->
     <CrzModal :show="showModal" @update:show="toggleModal">
       <PaymentOrderDetails :orderProducts="orderProductsDetailsCurrent" />
     </CrzModal>
-  </div>
+  </main>
 </template>
 
 <script lang="ts" setup>
@@ -53,25 +55,57 @@ import PaymentOrderDetails from '@/components/shop/client/PaymentOrderDetails.vu
 import CrzModal from '@/components/common/ui/CrzModal.vue'
 import { OrderService } from '@/core/services/OrderService'
 import CrzSpinner from '@/components/common/ui/CrzSpinner.vue'
-import { useCartStore } from '@/stores/cart.store'
 
 /* STORES */
-const authStore = useAuthStore()
+const authStore: any = useAuthStore()
 
 /* TYPES */
+/**
+ * @type {object} OrderField
+ * @property {string} key - La clé pour accéder à la propriété de l'objet
+ * @property {string} label - Le label à afficher dans le tableau
+ */
 type OrderField = {
   key: string
   label: string
 }
+
+/**
+ * @type {string} OrderStatus
+ * @description Les différents status d'une commande
+ */
 type OrderStatus = 'Paid' | 'Canceled' | 'Failed'
 
 /* REFS */
+/**
+ * orders - Les commandes de l'utilisateur
+ * @type {Ref<OrderModel[]>}
+ */
 const orders: Ref<OrderModel[]> = ref([])
-const showModal: Ref<boolean> = ref(false)
+
+/**
+ * orderProductsDetailsCurrent - Les détails des produits de la commande actuelle
+ * @type {Ref<OrderProductModel[]>}
+ */
 const orderProductsDetailsCurrent: Ref<OrderProductModel[]> = ref([])
+
+/**
+ * showModal - Affiche ou cache le modal
+ * @type {Ref<boolean>}
+ */
+const showModal: Ref<boolean> = ref(false)
+
+/**
+ * loading - Affiche ou cache le spinner de chargement
+ * @type {Ref<boolean>}
+ */
 const loading: Ref<boolean> = ref(true)
 
 /* DATA */
+/**
+ * fields - Les champs du tableau
+ * @type {OrderField[]}
+ */
 const fields: OrderField[] = [
   { key: 'id', label: 'Order Id' },
   { key: 'status_order', label: 'Status' },
@@ -81,15 +115,16 @@ const fields: OrderField[] = [
 ]
 
 /* HOOKS */
+/**
+ * hook mounted
+ * @returns {Promise<void>}
+ */
 onMounted(async (): Promise<void> => {
-  loading.value = true
-
   try {
     const response: OrderModel[] = await OrderService.getAllOrdersByUserId(authStore?.user?.id || 0)
     orders.value = response.map(
       (order: OrderModel): OrderModel => ({
         ...order,
-        // @ts-ignore
         total_price: parseFloat(order.total_price),
       }),
     )
@@ -101,6 +136,11 @@ onMounted(async (): Promise<void> => {
 })
 
 /* METHODS */
+/**
+ * statusClass - Retourne la classe CSS en fonction du status de la commande
+ * @param {OrderStatus} status - Le status de la commande
+ * @returns {string} - La classe CSS
+ */
 const statusClass: (status: OrderStatus) => string = (status: OrderStatus): string => {
   switch (status) {
     case 'Paid':
@@ -114,13 +154,17 @@ const statusClass: (status: OrderStatus) => string = (status: OrderStatus): stri
   }
 }
 
+/**
+ * openOrderDetails - Ouvre le modal avec les détails de la commande
+ * @param {number} orderId - L'id de la commande
+ * @returns {Promise<void>}
+ */
 const openOrderDetails: (orderId: number) => Promise<void> = async (orderId: number): Promise<void> => {
   try {
     const response: OrderProductModel[] = await OrderProductService.getAllProductOrdersByOrderId(orderId)
     orderProductsDetailsCurrent.value = response.map(
       (orderProduct: OrderProductModel): OrderProductModel => ({
         ...orderProduct,
-        // @ts-ignore
         price: parseFloat(orderProduct.price),
       }),
     )
@@ -130,6 +174,11 @@ const openOrderDetails: (orderId: number) => Promise<void> = async (orderId: num
   }
 }
 
+/**
+ * toggleModal - Affiche ou cache le modal
+ * @param {boolean} value - La valeur pour afficher ou cacher le modal
+ * @returns {void}
+ */
 const toggleModal: (value: boolean) => void = (value: boolean): void => {
   showModal.value = value
 }

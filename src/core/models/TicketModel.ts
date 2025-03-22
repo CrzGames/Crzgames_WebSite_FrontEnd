@@ -3,6 +3,7 @@ import type TicketCategoryModel from '@/core/models/TicketCategoryModel'
 import { useReferencialStore } from '@/stores/referencial.store'
 import type TicketStatusModel from '@/core/models/TicketStatusModel'
 import type UserModel from '@/core/models/UserModel'
+import { useTicketStore } from '../../stores/ticket.store'
 
 export type newTicketCommand = {
   subject: string
@@ -34,10 +35,10 @@ export default class TicketModel extends BaseModel {
   }
 
   get category(): TicketCategoryModel | undefined {
-    return useReferencialStore().ticketCategoryById(this.ticket_categories_id)
+    return useTicketStore().ticketCategoryById(this.ticket_categories_id)
   }
 
   get status(): TicketStatusModel | undefined {
-    return useReferencialStore().ticketStatusById(this.ticket_statuses_id)
+    return useTicketStore().ticketStatusById(this.ticket_statuses_id)
   }
 }

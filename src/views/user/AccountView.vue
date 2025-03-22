@@ -1,28 +1,28 @@
 <template>
-  <div class="relative z-20">
-    <!-- Page Title -->
+  <main class="relative z-20">
+    <!-- Titre de la page -->
     <h1 class="mt-6 text-center text-2xl font-bold uppercase md:text-3xl">Account Settings</h1>
 
-    <!-- Card Section -->
+    <!-- Section du formulaire -->
     <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-      <!-- Card -->
+      <!-- Description de la section, concernant la gestion du profil -->
       <div class="rounded-xl border border-gray-700 bg-slate-900 p-4 shadow sm:p-7">
         <div class="mb-8">
           <h2 class="text-xl font-bold text-gray-200">Profile</h2>
           <p class="text-sm text-gray-300">Manage your username, password and email.</p>
         </div>
 
+        <!-- Formulaire de modification du profil -->
         <Form v-slot="{ meta }" @submit="updateUser">
-          <!-- Grid -->
           <div class="grid gap-8">
+            <!-- Champ pour le nom d'utilisateur + Label du champ -->
             <div class="grid items-center gap-2 sm:grid-cols-12 sm:gap-6">
-              <!-- End Col -->
-
+              <!-- Label pour le nom d'utilisateur -->
               <div class="sm:col-span-3">
                 <label for="af-account-email" class="inline-block text-gray-200"> Username </label>
               </div>
-              <!-- End Col -->
 
+              <!-- Input pour le nom d'utilisateur -->
               <div class="sm:col-span-9">
                 <CrzInput
                   :value="user?.username || ''"
@@ -33,29 +33,36 @@
                   placeholder="username"
                 />
               </div>
-              <!-- End Col -->
             </div>
 
+            <!-- Champ pour le mot de passe + Label du champ -->
             <div class="grid items-center gap-2 sm:grid-cols-12 sm:gap-6">
+              <!-- Label pour le mot de passe -->
               <div class="sm:col-span-3">
                 <label for="af-account-email" class="inline-block text-gray-200"> Password </label>
               </div>
 
+              <!-- Lien pour réinitialiser le mot de passe -->
               <div class="sm:col-span-9">
                 <CrzLink :to="{ name: 'forgot-password' }">Reset my password</CrzLink>
               </div>
             </div>
 
+            <!-- Champ pour l'email + Label du champ -->
             <div class="grid items-center gap-2 sm:grid-cols-12 sm:gap-6">
+              <!-- Label pour l'email -->
               <div class="sm:col-span-3">
                 <label for="af-account-email" class="inline-block text-gray-200"> Email </label>
               </div>
 
+              <!-- Lien pour modifier l'email -->
               <div class="sm:col-span-9">
                 <CrzLink :to="{ name: 'modify-email' }">Change my email</CrzLink>
               </div>
             </div>
           </div>
+
+          <!-- Bouton de soumission du formulaire -->
           <div class="mt-5 flex justify-end gap-x-2">
             <CrzButton :disabled="!meta.valid" :load="buttonLoading" type="submit">
               {{ buttonLoading ? 'Loading...' : 'Save changes' }}
@@ -63,10 +70,8 @@
           </div>
         </Form>
       </div>
-      <!-- End Card -->
     </div>
-    <!-- End Card Section -->
-  </div>
+  </main>
 </template>
 
 <script lang="ts" setup>
@@ -88,22 +93,34 @@ setMeta({
 })
 
 /* REFS */
+/**
+ * Le user actuellement connecté
+ * @type {Ref<UserModel | undefined>}
+ */
 const user: Ref<UserModel | undefined> = ref(useAuthStore().user)
+
+/**
+ * Un loader qui s'affiche lors de la soumission du formulaire
+ * @type {Ref<boolean>}
+ */
 const buttonLoading: Ref<boolean> = ref(false)
 
 /* METHODS */
 /**
- * Update user information in the store
+ * Permet de mettre à jour les informations de l'utilisateur
  * @returns {Promise<void>}
  */
-const updateUser = async (): Promise<void> => {
-  const updatingUser: UserModel | undefined = user.value
+const updateUser: () => Promise<void> = async (): Promise<void> => {
+  // Affiche le loader sur le bouton, pour indiquer que la requête est en cours
   buttonLoading.value = true
-  if (updatingUser) {
-    await useUserStore().updateUser(updatingUser)
+
+  // Met à jour l'utilisateur en base de données et affiche une notification
+  if (!!user.value) {
+    await useUserStore().updateUser(user.value)
     notify.success('User updated successfully')
   }
 
+  // Remet le loader à false pour permettre de soumettre à nouveau le formulaire
   buttonLoading.value = false
 }
 </script>

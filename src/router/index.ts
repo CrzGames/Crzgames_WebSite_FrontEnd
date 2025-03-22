@@ -45,7 +45,7 @@ import PaymentOrdersView from '@/views/user/PaymentOrdersView.vue'
 import AfterPaymentIntentSucceeded from '@/views/shop/AfterPaymentIntentSucceeded.vue'
 import IndexView from '@/views/IndexView.vue'
 import NotFoundView from '@/views/NotFoundView.vue'
-import MaintenanceView from '@/views/MaintenanceView.vue'
+import MaintenanceWebSiteView from '@/views/MaintenanceWebSiteView.vue'
 import DownloadLauncherView from '@/views/download-launcher/DownloadLauncherView.vue'
 
 /* Dashboard Views */
@@ -68,7 +68,7 @@ import DashboardShopCreateProductView from '@/views/dashboard/Shop/Create/Dashbo
 import DashboardShopCreateProductDiscountView from '@/views/dashboard/Shop/Create/DashboardShopCreateProductDiscountView.vue'
 import DashboardShopCreateProductGameServerView from '@/views/dashboard/Shop/Create/DashboardShopCreateProductGameServerView.vue'
 import DashboardShopCreateGameServerView from '@/views/dashboard/Shop/Create/DashboardShopCreateGameServerView.vue'
-import DashBoardChangeLogView from '@/views/dashboard/ChangeLogsManager/DashBoardChangeLogView.vue'
+import DashBoardChangeLogUpdateView from '@/views/dashboard/ChangeLogsManager/DashBoardChangeLogUpdateView.vue'
 import DashboardGameVersionCreateView from '@/views/dashboard/GameVersionManager/DashboardGameVersionCreateView.vue'
 import { MaintenanceWebSiteResponse, MaintenanceWebSiteService } from '@/core/services/MaintenanceWebSiteService'
 import DashboardMaintenanceWebSiteView from '@/views/dashboard/MaintenanceWebSite/DashboardMaintenanceWebSiteView.vue'
@@ -419,7 +419,7 @@ const routes: Readonly<RouteRecordRaw[]> = [
       {
         path: 'changelogs-manager/:id',
         name: 'dashboard/changelog',
-        component: DashBoardChangeLogView,
+        component: DashBoardChangeLogUpdateView,
         beforeEnter: roleBasedAccessMiddleware,
       },
       {
@@ -480,7 +480,7 @@ const routes: Readonly<RouteRecordRaw[]> = [
   {
     path: '/maintenance',
     name: 'maintenance',
-    component: MaintenanceView,
+    component: MaintenanceWebSiteView.vue,
     beforeEnter: isNotMaintenanceMiddleware,
   },
 ]

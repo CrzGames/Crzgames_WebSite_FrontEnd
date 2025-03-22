@@ -77,11 +77,15 @@ setMeta({
 })
 
 /* REFS */
+/**
+ * Cela contient la dernière version du launcher CrzGames
+ * @type {Ref<string>}
+ */
 const latestVersionLauncher: Ref<string> = ref('')
 
 /**
  * Download configurations
- * @type {object}
+ * @type {object} DownloadConfig
  * @property {string} icon - Icon name
  * @property {string} title - Download title
  * @property {string} subtitle - Download subtitle
@@ -97,7 +101,8 @@ type DownloadConfig = {
 }
 
 /**
- * List of download configurations
+ * La liste des téléchargements des différents systèmes d'exploitation
+ * pour le launcher CrzGames
  * @type {DownloadConfig[]}
  */
 const downloads: DownloadConfig[] = [
@@ -180,6 +185,7 @@ const downloads: DownloadConfig[] = [
   },
 ]
 
+/* HOOKS - CYCLE */
 /**
  * On mounted hook
  * @returns {Promise<void>}

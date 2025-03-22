@@ -24,13 +24,9 @@ import DashboardNavbar from '@/components/dashboard/navigations/DashboardNavbar.
 import DashboardSidebar from '@/components/dashboard/navigations/DashboardSidebar.vue'
 import { ref } from 'vue'
 import { useAppStore } from '@/stores/app.store'
-import { useReferencialStore } from '@/stores/referencial.store'
 import CrzSpinner from '@/components/common/ui/CrzSpinner.vue'
 import type { Ref } from 'vue'
 
 /* REFS */
 const openSidebar: Ref<boolean> = ref(false)
-
-/* STORES */
-useReferencialStore().fetchReferencials()
 </script>

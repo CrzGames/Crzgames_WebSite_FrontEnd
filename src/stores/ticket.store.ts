@@ -1,13 +1,13 @@
 import { defineStore } from 'pinia'
 import type { newTicketCommand } from '@/core/models/TicketModel'
 import TicketModel from '@/core/models/TicketModel'
-import TicketLoader from '@/core/loaders/TicketLoader'
 import { useAppStore } from '@/stores/app.store'
 import { notify } from '@/plugins/notyf'
 import { useAuthStore } from '@/stores/auth.store'
 import type TicketCategoryModel from '@/core/models/TicketCategoryModel'
 import TicketStatusModel from '@/core/models/TicketStatusModel'
 import { TicketStatus } from '@/core/enums/TicketStatus'
+import TicketService from '../core/services/TicketService'
 
 export const useTicketStore = defineStore('ticketStore', {
   state: () => ({
@@ -43,7 +43,7 @@ export const useTicketStore = defineStore('ticketStore', {
 
     async fetchTickets(): Promise<TicketModel[]> {
       return await useAppStore().execWithPending(async () => {
-        const tickets: TicketModel[] = await TicketLoader.getAll()
+        const tickets: TicketModel[] = await TicketService.getAll()
         this.setTickets(tickets)
         return tickets
       })
@@ -56,7 +56,7 @@ export const useTicketStore = defineStore('ticketStore', {
         return []
       }
       return await useAppStore().execWithPending(async () => {
-        const tickets = await TicketLoader.getByUserId(userId)
+        const tickets = await TicketService.getByUserId(userId)
         this.setTickets(tickets)
         return tickets
       })
@@ -64,7 +64,7 @@ export const useTicketStore = defineStore('ticketStore', {
 
     async fetchTicketById(id: number): Promise<TicketModel | null> {
       return await useAppStore().execWithPending(async () => {
-        return await TicketLoader.getById(id)
+        return await TicketService.getById(id)
       })
     },
 
@@ -80,7 +80,7 @@ export const useTicketStore = defineStore('ticketStore', {
           userId,
           statusId: this.findTicketStatusByName(TicketStatus.PENDING)?.id ?? 0,
         }
-        const createdTicket: TicketModel = await TicketLoader.createTicket(ticketCommand)
+        const createdTicket: TicketModel = await TicketService.createTicket(ticketCommand)
         notify.success('Ticket created successfully')
         return createdTicket
       })
@@ -88,13 +88,13 @@ export const useTicketStore = defineStore('ticketStore', {
 
     async getTicketCategories(): Promise<TicketCategoryModel[]> {
       return await useAppStore().execWithPending(async () => {
-        return await TicketLoader.getTicketCategories()
+        return await TicketService.getTicketCategories()
       })
     },
 
     async getTicketStatuses(): Promise<TicketStatusModel[]> {
       return await useAppStore().execWithPending(async () => {
-        return await TicketLoader.getTicketStatuses()
+        return await TicketService.getTicketStatuses()
       })
     },
   },

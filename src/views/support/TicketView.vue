@@ -1,16 +1,21 @@
 <template>
   <div class="relative z-10 flex min-h-screen flex-col px-4 pt-10 sm:px-6 md:px-8">
+    <!-- Icon pour retourner à la page précédente -->
     <div class="mb-4 flex items-center">
       <button @click="goBack" class="mr-2 focus:outline-none">
         <svg class="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
         </svg>
       </button>
-      <!-- Rest of your page elements -->
     </div>
 
+    <!-- Header des informations du ticket -->
     <SupportTicketInfosHeader v-if="!loading" :ticket="ticket" />
+
+    <!-- Chat du ticket (reponses au ticket) -->
     <SupportTicketChat v-if="!loading" :ticket="ticket" @update:ticket="loadTicketAndResponses" />
+
+    <!-- Spinner de chargement -->
     <CrzSpinner v-if="loading" />
   </div>
 </template>

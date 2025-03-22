@@ -1,10 +1,10 @@
 import { defineStore } from 'pinia'
 import type { iGameCommand, iUpdateGameCommand } from '@/core/services/GameService'
 import GameModel from '@/core/models/GameModel'
-import GameLoader from '@/core/loaders/GameLoader'
 import { useAppStore } from '@/stores/app.store'
 import { notify } from '@/plugins/notyf'
 import type { iGameBinaryCommand } from '@/core/services/GameBinaryService'
+import GameService from '@/core/services/GameService'
 
 export const useGameStore = defineStore('gameStore', {
   state: () => ({
@@ -16,40 +16,40 @@ export const useGameStore = defineStore('gameStore', {
     },
 
     async getAllGames(title?: string): Promise<GameModel[]> {
-      const games = await GameLoader.getAll(title)
+      const games = await GameService.getAllGames(title)
       this.setGames(games)
       return games
     },
 
     async getGameById(id: number): Promise<GameModel | null> {
       return await useAppStore().execWithPending(async () => {
-        return await GameLoader.getGameById(id)
+        return await GameService.getGameById(id)
       })
     },
 
     async getGameByTitle(title: string): Promise<GameModel | null> {
       return await useAppStore().execWithPending(async () => {
-        return await GameLoader.getGameByTitle(title)
+        return await GameService.getGameByTitle(title)
       })
     },
 
     async deleteGame(gameId: number): Promise<void> {
       await useAppStore().execWithPending(async () => {
-        await GameLoader.deleteGame(gameId)
+        await GameService.deleteGame(gameId)
         notify.success('Game deleted successfully')
       })
     },
 
     async createGame(game: iGameCommand): Promise<void> {
       await useAppStore().execWithPending(async () => {
-        await GameLoader.createGame(game)
+        await GameService.createGame(game)
         notify.success('Game created successfully')
       })
     },
 
     async updateGame(game: iUpdateGameCommand): Promise<void> {
       await useAppStore().execWithPending(async () => {
-        await GameLoader.updateGame(game)
+        await GameService.updateGame(game)
         notify.success('Game updated successfully')
       })
     },
@@ -66,19 +66,19 @@ export const useGameStore = defineStore('gameStore', {
 
     async getPlatformByGameId(id: number): Promise<GameModel | null> {
       return await useAppStore().execWithPending(async () => {
-        return await GameLoader.getPlatformByGameId(id)
+        return await GameService.getPlatformByGameId(id)
       })
     },
 
     async getBinariesByGameId(id: number): Promise<GameModel | null> {
       return await useAppStore().execWithPending(async () => {
-        return await GameLoader.getBinariesByGameId(id)
+        return await GameService.getBinariesByGameId(id)
       })
     },
 
     async getCategoriesByGameId(id: number): Promise<GameModel | null> {
       return await useAppStore().execWithPending(async () => {
-        return await GameLoader.getCategoriesByGameId(id)
+        return await GameService.getCategoriesByGameId(id)
       })
     },
 

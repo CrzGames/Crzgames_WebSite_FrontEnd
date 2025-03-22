@@ -1,5 +1,6 @@
 <template>
   <div v-if="buckets" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <!-- Champ de saisie du chemin du fichier -->
     <CrzInput
       class="flex-1"
       :value="props.pathfilename"
@@ -9,6 +10,8 @@
       :rules="props.required ? 'required' : undefined"
       placeholder="/path/to/logo.png"
     />
+
+    <!-- Champ de selection du bucket -->
     <SelectBucket
       label="Bucket"
       :required="props.required"
@@ -25,8 +28,25 @@ import CrzInput from '@/components/common/core/CrzInput.vue'
 import BucketModel from '@/core/models/BucketModel'
 import type { PropType } from 'vue'
 
+/* TYPES */
+/**
+ * @type {object} Props
+ * @property {BucketModel[]} buckets - Liste des buckets
+ * @property {string} pathfilename - Chemin du fichier
+ * @property {string} bucketName - Nom du bucket
+ * @property {string} pathLabel - Label du champ de saisie du chemin du fichier
+ * @property {boolean} required - Champ requis
+ */
+type Props = {
+  buckets: BucketModel[]
+  pathfilename: string
+  bucketName: string
+  pathLabel: string
+  required: boolean
+}
+
 /* PROPS */
-const props = defineProps({
+const props: Props = defineProps({
   buckets: {
     type: Array as PropType<BucketModel[]>,
     required: true,

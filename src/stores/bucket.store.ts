@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import BucketModel from '@/core/models/BucketModel'
-import BucketLoader from '@/core/loaders/BucketLoader'
 import { useAppStore } from '@/stores/app.store'
+import BucketService from '../core/services/BucketService'
 
 export const useBucketStore = defineStore('bucketStore', {
   state: () => ({
@@ -10,7 +10,7 @@ export const useBucketStore = defineStore('bucketStore', {
   actions: {
     async getAllBuckets(): Promise<BucketModel[]> {
       return await useAppStore().execWithPending(async () => {
-        const buckets: BucketModel[] = await BucketLoader.getAll()
+        const buckets: BucketModel[] = await BucketService.getAllBuckets()
         this.buckets = buckets
         return buckets
       })

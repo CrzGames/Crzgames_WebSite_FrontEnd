@@ -5,8 +5,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      margin-bottom: 10px;
-      padding: 15px;
+      margin-top: 10px;
       background-color: #1e293b;
       border-radius: 8px;
     "
@@ -64,7 +63,7 @@
     :showSearchBar="props.showSearchBar"
     :load="props.load"
     :items="filteredTickets"
-    :fields="fields"
+    :fields="dynamicFields"
     :searchTerms="searchTerms"
     @update:searchTerms="updateSearchTerms"
   >
@@ -73,7 +72,14 @@
     </template>
 
     <template #ticket_statuses_id="{ item }">
-      <TicketStatusBadge v-if="item.status" :status="item.status.name" />
+      <TicketStatusBadge
+        v-if="ticketStore.ticketStatusById(item.ticket_statuses_id)"
+        :status="ticketStore.ticketStatusById(item.ticket_statuses_id)?.name"
+      />
+    </template>
+
+    <template #ticket_categories_id="{ item }">
+      {{ ticketStore.ticketCategoryById(item.ticket_categories_id)?.name }}
     </template>
 
     <template #username="{ item }">
@@ -113,35 +119,26 @@ const route: RouteLocationNormalizedLoaded = useRoute()
  * Liste des champs à afficher dans le tableau
  * @type {Field[]}
  */
-const fields: Field[] = [
-  {
-    key: 'id',
-    label: 'Ticket Number',
-  },
-  {
-    key: 'ticket_statuses_id',
-    label: 'Status',
-  },
-  {
-    key: 'username',
-    label: 'Username',
-  },
-  {
-    key: 'email',
-    label: 'Email',
-  },
-  {
-    key: 'category.name',
-    label: 'Category',
-  },
-  {
-    key: 'created_at',
-    label: 'Creation Date',
-    formatValue: (value: string) => {
-      return dateToStr(value)
-    },
-  },
+const baseFields: Field[] = [
+  { key: 'id', label: 'Ticket Number' },
+  { key: 'ticket_statuses_id', label: 'Status' },
+  { key: 'ticket_categories_id', label: 'Category' },
+  { key: 'username', label: 'Username' },
+  { key: 'email', label: 'Email' },
+  { key: 'created_at', label: 'Creation Date', formatValue: (value: string) => dateToStr(value) },
 ]
+
+/**
+ * Liste des champs dynamiques à afficher dans le tableau selon les props
+ * @type {ComputedRef<Field[]>}
+ */
+const dynamicFields: ComputedRef<Field[]> = computed(() => {
+  return baseFields.filter((field: Field): boolean => {
+    if (field.key === 'username' && !props.showUsername) return false
+    if (field.key === 'email' && !props.showEmail) return false
+    return true
+  })
+})
 
 /* TYPES */
 /**
@@ -161,11 +158,15 @@ type Field = {
  * @property {boolean} load - Indique si le tableau doit être chargé
  * @property {boolean} showFilters - Indique si les filtres doivent être affichés
  * @property {boolean} showSearchBar - Indique si la barre de recherche doit être affichée
+ * @property {boolean} showUsername - Indique si le nom d'utilisateur doit être affiché
+ * @property {boolean} showEmail - Indique si l'email doit être affiché
  */
 type TicketTableProps = {
   load: boolean
   showFilters: boolean
   showSearchBar: boolean
+  showUsername: boolean
+  showEmail: boolean
 }
 
 /* PROPS */
@@ -179,6 +180,14 @@ const props: TicketTableProps = defineProps({
     default: true,
   },
   showSearchBar: {
+    type: Boolean,
+    default: true,
+  },
+  showUsername: {
+    type: Boolean,
+    default: true,
+  },
+  showEmail: {
     type: Boolean,
     default: true,
   },

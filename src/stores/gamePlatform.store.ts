@@ -1,7 +1,7 @@
 import type GamePlatformModel from '@/core/models/GamePlatformModel'
 import { defineStore } from 'pinia'
 import { useAppStore } from '@/stores/app.store'
-import GamePlatformLoader from '@/core/loaders/GamePlatformLoader'
+import GamePlatformService from '../core/services/GamePlatformService'
 
 export const useGamePlatformStore = defineStore('gamePlatformStore', {
   state: () => ({
@@ -14,7 +14,7 @@ export const useGamePlatformStore = defineStore('gamePlatformStore', {
 
     async getAllGamePlatforms(): Promise<GamePlatformModel[]> {
       return await useAppStore().execWithPending(async () => {
-        const gamePlatforms: GamePlatformModel[] = await GamePlatformLoader.getAll()
+        const gamePlatforms: GamePlatformModel[] = await GamePlatformService.getAllGamePlatforms()
         this.setGamePlatforms(gamePlatforms)
         return gamePlatforms
       })

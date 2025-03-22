@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia'
 import TicketResponseModel from '@/core/models/TicketResponseModel'
 import type { TicketResponseCommand } from '@/core/models/TicketResponseModel'
-import TicketResponseLoader from '@/core/loaders/TicketResponseLoader'
 import { useAppStore } from '@/stores/app.store'
 import { notify } from '@/plugins/notyf'
+import TicketResponseService from '../core/services/TicketResponseService'
 
 export const useTicketResponseStore = defineStore('ticketResponseStore', {
   state: () => ({
@@ -16,7 +16,7 @@ export const useTicketResponseStore = defineStore('ticketResponseStore', {
 
     async fetchTicketResponsesByTicketId(ticketId: number): Promise<TicketResponseModel[]> {
       return await useAppStore().execWithPending(async () => {
-        const ticketResponses = await TicketResponseLoader.getByTicketId(ticketId)
+        const ticketResponses = await TicketResponseService.getByTicketId(ticketId)
         this.setTicketResponses(ticketResponses)
         return ticketResponses
       })
@@ -24,10 +24,9 @@ export const useTicketResponseStore = defineStore('ticketResponseStore', {
 
     async createTicketResponse(ticketResponse: TicketResponseCommand): Promise<void> {
       await useAppStore().execWithPending(async () => {
-        await TicketResponseLoader.createTicketResponse(ticketResponse)
+        await TicketResponseService.createTicketResponse(ticketResponse)
         notify.success('Ticket response created successfully')
       })
     },
   },
-  getters: {},
 })

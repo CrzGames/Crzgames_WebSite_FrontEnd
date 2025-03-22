@@ -33,12 +33,12 @@
       :show-right-button="false"
       @update:show="showModalAddBinary = $event"
     >
-      <BinaryForm
+      <GameBinaryForm
         v-if="props.buckets && props.gamePlatforms"
         :gamePlatforms="props.gamePlatforms"
         :buckets="props.buckets"
-        :binary="newBinary"
-        @update:binary="onUpdateNewBinaryDatas"
+        :gameBinary="newBinary"
+        @update:gameBinary="onUpdateNewBinaryDatas"
         @cancel="showModalAddBinary = false"
         @submit="createBinary"
       />
@@ -52,12 +52,12 @@
       :show-right-button="false"
       @update:show="showModalEditBinary = $event"
     >
-      <BinaryForm
+      <GameBinaryForm
         v-if="props.buckets && props.gamePlatforms && editingBinary"
         :gamePlatforms="props.gamePlatforms"
         :buckets="props.buckets"
-        :binary="editingBinary"
-        @update:binary="onUpdateEditBinaryDatas"
+        :gameBinary="editingBinary"
+        @update:gameBinary="onUpdateEditBinaryDatas"
         @cancel="showModalEditBinary = false"
         @submit="updateBinary"
       />
@@ -80,7 +80,7 @@ import { onMounted, ref, watch } from 'vue'
 import CrzModal from '@/components/common/ui/CrzModal.vue'
 import CrzButton from '@/components/common/core/CrzButton.vue'
 import CrzIcon from '@/components/common/ui/CrzIcon.vue'
-import BinaryForm from '@/components/forms/BinaryForm.vue'
+import GameBinaryForm from '@/components/forms/GameBinaryForm.vue'
 import GameModel from '@/core/models/GameModel'
 import { computed } from 'vue'
 import BucketModel from '@/core/models/BucketModel'

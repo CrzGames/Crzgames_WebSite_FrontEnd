@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia'
 import GameChangeLogModel from '@/core/models/GameChangeLogModel'
 import { useAppStore } from '@/stores/app.store'
-import GameChangeLogLoader from '@/core/loaders/GameChangeLogLoader'
 import type { iGameChangeLogCommand, iUpdateGameChangeLogCommand } from '@/core/services/GameChangeLogService'
 import { notify } from '@/plugins/notyf'
+import GameChangeLogService from '@/core/services/GameChangeLogService'
 
 export const useGameChangeLogStore = defineStore('gameChangeLog', {
   state: () => ({
@@ -14,7 +14,7 @@ export const useGameChangeLogStore = defineStore('gameChangeLog', {
     async fetchAllChangeLogs() {
       return await useAppStore().execWithPending(async () => {
         try {
-          this.gameChangeLogs = await GameChangeLogLoader.getAll()
+          this.gameChangeLogs = await GameChangeLogService.getAll()
         } catch (error) {
           console.error('Erreur lors de la récupération des change logs', error)
         }
@@ -23,7 +23,7 @@ export const useGameChangeLogStore = defineStore('gameChangeLog', {
     async fetchChangeLogById(id: number): Promise<GameChangeLogModel | null> {
       await useAppStore().execWithPending(async () => {
         try {
-          this.gameChangeLog = await GameChangeLogLoader.getById(id)
+          this.gameChangeLog = await GameChangeLogService.getById(id)
         } catch (error) {
           console.error('Erreur lors de la récupération du change log', error)
         }
@@ -32,20 +32,20 @@ export const useGameChangeLogStore = defineStore('gameChangeLog', {
     },
     async fetchChangeLogsByGameId(gameId: number): Promise<void> {
       try {
-        this.gameChangeLogs = await GameChangeLogLoader.getByGameId(gameId)
+        this.gameChangeLogs = await GameChangeLogService.getByGameId(gameId)
       } catch (error) {
         console.error('Erreur lors de la récupération des change logs pour le jeu', error)
       }
     },
     async fetchChangeLogsByGameTitle(gameTitle: string): Promise<void> {
       return await useAppStore().execWithPending(async () => {
-        this.gameChangeLogs = await GameChangeLogLoader.getByGameTitle(gameTitle)
+        this.gameChangeLogs = await GameChangeLogService.getByGameTitle(gameTitle)
       })
     },
     async createChangeLog(changeLog: iGameChangeLogCommand): Promise<void> {
       try {
         await useAppStore().execWithPending(async () => {
-          const newChangeLog: GameChangeLogModel = await GameChangeLogLoader.createChangeLog(changeLog)
+          const newChangeLog: GameChangeLogModel = await GameChangeLogService.createChangeLog(changeLog)
           this.gameChangeLogs.push(newChangeLog)
         })
       } catch (error) {
@@ -55,7 +55,7 @@ export const useGameChangeLogStore = defineStore('gameChangeLog', {
     async updateChangeLog(id: number, changeLog: iUpdateGameChangeLogCommand): Promise<void> {
       try {
         await useAppStore().execWithPending(async () => {
-          await GameChangeLogLoader.updateChangeLog(id, changeLog)
+          await GameChangeLogService.updateChangeLog(id, changeLog)
           const index: number = this.gameChangeLogs.findIndex((item): boolean => item.id === id)
           if (index !== -1) {
             Object.assign(this.gameChangeLogs[index], changeLog)
@@ -67,7 +67,7 @@ export const useGameChangeLogStore = defineStore('gameChangeLog', {
     },
     async deleteChangeLog(id: number): Promise<void> {
       try {
-        await GameChangeLogLoader.deleteChangeLog(id)
+        await GameChangeLogService.deleteChangeLog(id)
         const index: number = this.gameChangeLogs.findIndex((item): boolean => item.id === id)
         if (index !== -1) {
           this.gameChangeLogs.splice(index, 1)

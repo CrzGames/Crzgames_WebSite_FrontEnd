@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import type GameCategoryModel from '@/core/models/GameCategoryModel'
 import { useAppStore } from '@/stores/app.store'
-import GameCategoryLoader from '@/core/loaders/gameCategoryLoader'
+import GameCategoryService from '../core/services/GameCategoryService'
 
 export const useGameCategoryStore = defineStore('gameCategoryStore', {
   state: () => ({
@@ -14,7 +14,7 @@ export const useGameCategoryStore = defineStore('gameCategoryStore', {
 
     async getAllGameCategories(): Promise<GameCategoryModel[]> {
       return await useAppStore().execWithPending(async () => {
-        const gameCategories = await GameCategoryLoader.getAll()
+        const gameCategories = await GameCategoryService.getAllGameCategories()
         this.setGameCategories(gameCategories)
         return gameCategories
       })

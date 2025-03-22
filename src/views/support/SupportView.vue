@@ -20,7 +20,7 @@
     </div>
 
     <!-- La liste des tickets de l'utilisateur actuellement connecté -->
-    <TicketTable :showFilters="false" :showSearchBar="false" />
+    <TicketTable :showFilters="true" :showSearchBar="false" :showUsername="false" :showEmail="false" />
   </section>
 </template>
 

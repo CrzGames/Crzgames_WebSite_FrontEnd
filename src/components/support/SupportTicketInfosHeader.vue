@@ -30,7 +30,7 @@
           <dl class="grid gap-x-3 text-sm sm:flex">
             <dt class="min-w-[150px] max-w-[200px] text-zinc-300">Category:</dt>
             <dd class="font-medium text-gray-200">
-              {{ props.ticket?.category?.name }}
+              {{ ticketStore.ticketCategoryById(ticket.ticket_categories_id)?.name }}
             </dd>
           </dl>
         </div>
@@ -41,8 +41,8 @@
           <dl class="grid gap-x-3 text-sm sm:flex">
             <dt class="min-w-[150px] max-w-[200px] text-zinc-300">Status:</dt>
             <dd class="grid gap-1 font-medium text-gray-200">
-              <TicketStatusBadge v-if="props.ticket?.status" :status="props.ticket.status.name" />
-              {{ props.ticket?.status?.description }}
+              <TicketStatusBadge v-if="ticketStore.ticketStatusById(ticket.ticket_statuses_id)?.name" :status="ticketStore.ticketStatusById(ticket.ticket_statuses_id)?.name" />
+              {{ ticketStore.ticketStatusById(ticket.ticket_statuses_id)?.description }}
             </dd>
           </dl>
 
@@ -78,6 +78,10 @@ import { TicketStatus } from '@/core/enums/TicketStatus'
 import type { Ref } from 'vue'
 import { useAuthStore } from '@/stores/auth.store'
 import { notify } from '@/plugins/notyf'
+import { useTicketStore } from '@/stores/ticket.store'
+
+/* STORE */
+const ticketStore: any = useTicketStore()
 
 /* TYPES */
 /**
@@ -122,7 +126,8 @@ watch(
 
 /* METHODS */
 /**
- * Met à jour le status du ticket
+ * Met à jour le status du ticket, seulement utilisé par les agents de support
+ * sur le dashboard de support
  * @param {string} ticketStatusName
  * @returns {Promise<void>}
  */

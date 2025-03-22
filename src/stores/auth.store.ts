@@ -3,12 +3,12 @@ import AuthModel from '@/core/models/AuthModel'
 import type { ResetPasswordCommand, ResetEmailCommand } from '@/core/models/AuthModel'
 import type { LoginCommand, SignUpCommand } from '@/core/models/AuthModel'
 import UserModel from '@/core/models/UserModel'
-import AuthLoader from '@/core/loaders/AuthLoader'
 import { useAppStore } from '@/stores/app.store'
 import { notify } from '@/plugins/notyf'
 import CookieService from '@/core/services/CookieService'
 import router from '@/router'
 import type { SuccessResponse } from '@/core/models/BaseModel'
+import AuthService from '../core/services/AuthService'
 
 const user: string | undefined = CookieService.getCookie('user')
 const tempVerifyEmail: string | undefined = CookieService.getCookie('temp_verify_email')
@@ -51,7 +51,7 @@ export const useAuthStore = defineStore('authStore', {
     async signIn(auth: LoginCommand): Promise<AuthModel | null> {
       try {
         return await useAppStore().execWithPending<AuthModel>(async (): Promise<AuthModel> => {
-          const result: AuthModel = await AuthLoader.signIn(auth)
+          const result: AuthModel = await AuthService.signIn(auth)
           this.setAuthToken(result.token)
           await this.fetchUser()
           await router.push({ name: 'home' })
@@ -66,7 +66,7 @@ export const useAuthStore = defineStore('authStore', {
     async signUp(auth: SignUpCommand): Promise<void> {
       try {
         await useAppStore().execWithPending<void>(async (): Promise<void> => {
-          await AuthLoader.signUp(auth)
+          await AuthService.signUp(auth)
           this.setTempVerifyEmail(auth.email)
           await router.push({ name: 'account-validate' })
         })
@@ -78,7 +78,7 @@ export const useAuthStore = defineStore('authStore', {
     },
     async validateAccount(code: number, email: string): Promise<void> {
       try {
-        const res: SuccessResponse = await AuthLoader.validateAccount({
+        const res: SuccessResponse = await AuthService.validateAccount({
           code,
           email: email,
         })
@@ -94,7 +94,7 @@ export const useAuthStore = defineStore('authStore', {
       if (!this.authToken) return null
       try {
         return await useAppStore().execWithPending<UserModel>(async (): Promise<UserModel> => {
-          const result: UserModel = await AuthLoader.getUser()
+          const result: UserModel = await AuthService.getUser()
           this.setUser(result)
           return result
         })
@@ -113,7 +113,7 @@ export const useAuthStore = defineStore('authStore', {
     async forgotPassword(email: string): Promise<void> {
       try {
         await useAppStore().execWithPending<void>(async (): Promise<void> => {
-          const res: SuccessResponse = await AuthLoader.forgotPassword(email)
+          const res: SuccessResponse = await AuthService.forgotPassword(email)
           notify.success(res.message)
         })
       } catch (e) {
@@ -124,7 +124,7 @@ export const useAuthStore = defineStore('authStore', {
     async resetPassword(data: ResetPasswordCommand): Promise<void> {
       try {
         await useAppStore().execWithPending<void>(async (): Promise<void> => {
-          await AuthLoader.resetPassword(data)
+          await AuthService.resetPassword(data)
           await router.push({ name: 'login' })
           notify.success('Password reset successfully')
         })
@@ -137,7 +137,7 @@ export const useAuthStore = defineStore('authStore', {
     async modifyEmail(email: string): Promise<void> {
       try {
         await useAppStore().execWithPending<void>(async (): Promise<void> => {
-          await AuthLoader.modifyEmail(email)
+          await AuthService.modifyEmail(email)
           notify.success('An Email was sent to your old email address')
         })
       } catch (e) {
@@ -148,7 +148,7 @@ export const useAuthStore = defineStore('authStore', {
     async resetEmail(data: ResetEmailCommand): Promise<void> {
       try {
         await useAppStore().execWithPending<void>(async (): Promise<void> => {
-          await AuthLoader.resetEmail(data)
+          await AuthService.resetEmail(data)
           await router.push({ name: 'login' })
           notify.success('Email reset successfully')
         })

@@ -3,6 +3,7 @@
     v-if="props.carousel"
     class="flex flex-col gap-3 rounded-md border-2 border-zinc-500 bg-gray-900 p-3 md:grid md:grid-cols-2"
   >
+    <!-- Input du titre -->
     <CrzInput
       label="Title"
       type="text"
@@ -10,6 +11,7 @@
       @update:value="carousel ? emit('update:carousel', { ...props.carousel, title: $event }) : null"
     />
 
+    <!-- Input du contenu -->
     <CrzInput
       label="Content"
       type="text"
@@ -17,17 +19,8 @@
       @update:value="carousel ? emit('update:carousel', { ...props.carousel, content: $event }) : null"
     />
 
+    <!-- Le formulaire pour le choix du bucket -->
     <div class="col-span-2 flex flex-col gap-3">
-      <!--      <BucketForm-->
-      <!--        :required="true"-->
-      <!--        :buckets="buckets"-->
-      <!--        :pathfilename="props.carousel.logoPathFilename"-->
-      <!--        :bucketName="props.carousel.logoBucketName"-->
-      <!--        @update:pathfilename="$emit('update:carousel', { ...props.carousel, logoPathFilename: $event })"-->
-      <!--        @update:bucketName="$emit('update:carousel', { ...props.carousel, logoBucketName: $event })"-->
-      <!--        pathLabel="Logo path"-->
-      <!--      />-->
-
       <BucketForm
         :required="true"
         :buckets="buckets"
@@ -39,6 +32,7 @@
       />
     </div>
 
+    <!-- Input de l'url du bouton -->
     <CrzInput
       type="url"
       label="Button Url"
@@ -46,12 +40,14 @@
       @update:value="carousel ? emit('update:carousel', { ...props.carousel, button_url: $event }) : null"
     />
 
+    <!-- Input du contenu du bouton -->
     <CrzInput
       label="Button Content"
       :value="carousel.button_content"
       @update:value="carousel ? emit('update:carousel', { ...props.carousel, button_content: $event }) : null"
     />
 
+    <!-- Section pour supprimer le carousel -->
     <div class="col-span-2 flex items-center justify-end">
       <CrzButton
         v-if="carousel"
@@ -78,8 +74,21 @@ import CrzButton from '@/components/common/core/CrzButton.vue'
 import CrzIcon from '@/components/common/ui/CrzIcon.vue'
 import type { iGameCarouselFormCommand } from '@/stores/gameCarouselStore'
 
+/* TYPES */
+/**
+ * @type {object} Props
+ * @property {BucketModel[]} buckets - Liste des buckets
+ * @property {iGameCarouselFormCommand} carousel - Données du carousel
+ * @property {boolean} disabledDeleteButton - Etat du bouton de suppression
+ */
+type Props = {
+  buckets: BucketModel[]
+  carousel: iGameCarouselFormCommand
+  disabledDeleteButton: boolean
+}
+
 /* PROPS */
-const props = defineProps({
+const props: Props = defineProps({
   buckets: {
     type: Array as PropType<BucketModel[]>,
     required: true,
@@ -94,26 +103,9 @@ const props = defineProps({
   },
 })
 
-/* STORE */
-// const gameCarouselStore = useGameCarouselStore()
-
-/* DATA */
-// const carouselActual = {
-//   ...props.carousel
-// } as GameCarouselModel
-
 /* EMITS */
-const emit = defineEmits<{
+const emit: any = defineEmits<{
   'update:carousel': [carousel: iGameCarouselFormCommand]
   'delete:carousel': [carousel: iGameCarouselFormCommand]
 }>()
-
-/* METHODS */
-// const updateCarousel = () => {
-//   emit('update:carousel', carouselActual)
-// }
-//
-// const deleteCarousel = (idCarousel: number) => {
-//   emit('delete:carousel', idCarousel)
-// }
 </script>

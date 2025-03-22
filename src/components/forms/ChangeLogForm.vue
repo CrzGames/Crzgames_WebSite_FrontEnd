@@ -1,6 +1,8 @@
 <template>
+  <!-- Formulaire d'un game changelog -->
   <Form v-slot="{ meta }" class="flex flex-col gap-6" @submit="submit">
     <div class="ml-6 mt-6 flex w-[95%] flex-col gap-4">
+      <!-- Selecteur avec la liste des jeux -->
       <CrzSelectGames
         class="w-1/2"
         :games="games"
@@ -10,6 +12,7 @@
         "
       />
 
+      <!-- Input pour la version -->
       <CrzInput
         v-if="gameChangeLog"
         class="w-1/3"
@@ -21,11 +24,13 @@
         @update:value="gameChangeLog ? $emit('update:gameChangeLog', { ...gameChangeLog, version: $event }) : null"
       />
 
+      <!-- Wysiwyg pour le contenu -->
       <label class="font-medium text-white" for="description">
         Content
         <span class="ml-1 text-red-400">*</span>
       </label>
 
+      <!-- Wysiwyg editor -->
       <WysiwygEditor
         v-if="gameChangeLog"
         label="Description"
@@ -34,6 +39,8 @@
         :value="localContent"
         @input="handleContentUpdate"
       />
+
+      <!-- Bouton de validation -->
       <CrzButton class="mt-2" :disabled="!meta.valid" :load="props.buttonLoading" type="submit">
         {{ props.buttonLoading ? 'Loading...' : 'Validate' }}
       </CrzButton>
@@ -53,6 +60,15 @@ import GameModel from '@/core/models/GameModel'
 import { useGameStore } from '@/stores/game.store'
 import { debounce } from 'lodash'
 
+/* TYPES */
+/**
+ * Type d'un game changelog
+ * @type {object} tGameChangeLog
+ * @property {number} id - Id du changelog
+ * @property {number} games_id - Id du jeu
+ * @property {string} version - Version du changelog
+ * @property {string} content - Contenu du changelog
+ */
 type tGameChangeLog = {
   id?: number
   games_id: number
@@ -60,8 +76,19 @@ type tGameChangeLog = {
   content: string
 }
 
+/**
+ * Props du composant
+ * @type {object} Props
+ * @property {boolean} buttonLoading - Etat du bouton de validation
+ * @property {tGameChangeLog} gameChangeLog - Changelog du jeu
+ */
+type Props = {
+  buttonLoading: boolean
+  gameChangeLog: tGameChangeLog
+}
+
 /* PROPS */
-const props = defineProps({
+const props: Props = defineProps({
   buttonLoading: {
     type: Boolean,
     default: false,
@@ -73,19 +100,32 @@ const props = defineProps({
 })
 
 /* REFS */
+/**
+ * Liste des jeux disponibles pour le selecteur du changelog
+ * @type {Ref<GameModel[]>} games
+ */
 const games: Ref<GameModel[]> = ref([])
+
+/**
+ * Contenu local du changelog
+ * @type {Ref<string>} localContent
+ */
 const localContent: Ref<string> = ref(props.gameChangeLog.content || '')
 
 /* STORE */
-const gameStore = useGameStore()
+const gameStore: any = useGameStore()
 
 /* EMIT */
-const emit = defineEmits<{
+const emit: any = defineEmits<{
   'update:gameChangeLog': [changeLog: tGameChangeLog]
   submit: []
 }>()
 
-/* LIFECYCLE */
+/* HOOKS - LIFECYCLE */
+/**
+ * hook mounted
+ * @return {Promise<void>}
+ */
 onMounted(async (): Promise<void> => {
   games.value = await gameStore.getAllGames()
   if (props.gameChangeLog && !props.gameChangeLog.games_id) {
@@ -93,23 +133,37 @@ onMounted(async (): Promise<void> => {
   }
 })
 
-/* WATCH */
-watch(
-  () => props.gameChangeLog.content,
-  (newContent) => {
-    localContent.value = newContent || ''
-  }
-)
-
 /* METHODS */
-const handleContentUpdate = debounce((newContent: string) => {
+/**
+ * Met à jour le contenu du changelog
+ * @param {string} newContent - Nouveau contenu
+ * @return {void}
+ */
+const handleContentUpdate: (newContent: string) => void = debounce((newContent: string): void => {
   localContent.value = newContent
   if (props.gameChangeLog) {
     emit('update:gameChangeLog', { ...props.gameChangeLog, content: newContent })
   }
 }, 500) // Débounce de 500ms
 
-const submit = () => {
+/**
+ * Soumet le formulaire
+ * @return {void}
+ */
+const submit: () => void = (): void => {
   emit('submit')
 }
+
+/* WATCH */
+/**
+ * Watcher sur le contenu du changelog pour le mettre à jour localement
+ * @param {string} newContent - Nouveau contenu
+ * @return {void}
+ */
+watch(
+  () => props.gameChangeLog.content,
+  (newContent: string): void => {
+    localContent.value = newContent || ''
+  }
+)
 </script>

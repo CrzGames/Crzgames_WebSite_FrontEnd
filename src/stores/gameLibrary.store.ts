@@ -4,8 +4,8 @@ import GameModel from '@/core/models/GameModel'
 import { useAppStore } from '@/stores/app.store'
 import { notify } from '@/plugins/notyf'
 import { useAuthStore } from '@/stores/auth.store'
-import GameLibraryLoader from '@/core/loaders/GameLibraryLoader'
 import router from '@/router'
+import GameLibraryService from '@/core/services/GameLibraryService'
 
 export const useGameLibraryStore = defineStore('gameLibraryStore', {
   state: () => ({
@@ -23,7 +23,7 @@ export const useGameLibraryStore = defineStore('gameLibraryStore', {
     async getLibraryGames(title?: string): Promise<GameModel[]> {
       const userId = useAuthStore().user?.id
       if (!userId) return []
-      const games = await GameLibraryLoader.getAllUsersGamesLibrariesByUserId(userId, title)
+      const games = await GameLibraryService.getAllUsersGamesLibrariesByUserId(userId, title)
       this.setLibraryGames(games)
       return games
     },
@@ -39,7 +39,7 @@ export const useGameLibraryStore = defineStore('gameLibraryStore', {
           userId,
           gameId,
         }
-        await GameLibraryLoader.addGameToUserLibrary(gameLibraryCommand)
+        await GameLibraryService.addGameToUserLibrary(gameLibraryCommand)
         notify.success('Game added to library successfully')
         await router.push({ name: 'library' })
       })

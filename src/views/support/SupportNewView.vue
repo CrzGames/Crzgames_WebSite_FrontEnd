@@ -1,24 +1,29 @@
 <template>
-  <!-- Contact Us -->
+  <!-- Page créer un ticket (côté client) -->
   <div class="relative z-20 mx-auto w-full max-w-[85rem] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
     <div class="mx-auto max-w-2xl lg:max-w-6xl">
+      <!-- Titre de la page et description -->
       <div class="text-center">
         <h1 class="text-3xl font-bold text-white sm:text-4xl">Contact support</h1>
         <p class="mt-1 text-gray-400">What can we do for you?</p>
       </div>
 
       <div class="mt-12 grid gap-6 xl:grid-cols-2 xl:gap-16">
-        <!-- Card -->
+        <!-- Titre de la section et formulaire de création de ticket -->
         <div class="flex flex-col rounded-xl border border-gray-700 bg-slate-900 p-4 sm:p-6 lg:p-8">
+          <!-- Titre de la page -->
           <h2 class="mb-8 text-xl font-semibold text-gray-200">Create a ticket</h2>
 
+          <!-- Formulaire de création de ticket -->
           <CreateTicketForm v-if="ticketCategories.length > 0" :ticketCategories="ticketCategories" />
+
+          <!-- Spinner de chargement -->
           <div class="flex min-h-[400px] items-center justify-center" v-else>
             <CrzSpinner />
           </div>
         </div>
-        <!-- End Card -->
 
+        <!-- Contact us -->
         <div class="divide-y divide-gray-800">
           <!-- Icon Block -->
           <div class="flex gap-x-7 py-6">
@@ -42,12 +47,10 @@
               </CrzLink>
             </div>
           </div>
-          <!-- End Icon Block -->
         </div>
       </div>
     </div>
   </div>
-  <!-- End Contact Us -->
 </template>
 
 <script lang="ts" setup>

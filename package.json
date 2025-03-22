@@ -41,6 +41,7 @@
     "axios": "^1.8.1",
     "dompurify": "^3.2.4",
     "floating-vue": "^5.2.2",
+    "lodash": "^4.17.21",
     "luxon": "^3.5.0",
     "notyf": "^3.10.0",
     "pinia": "^3.0.1",

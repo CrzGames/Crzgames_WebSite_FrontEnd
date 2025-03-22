@@ -1,10 +1,10 @@
 import { defineStore } from 'pinia'
 import GameCarouselModel from '@/core/models/GameCarouselModel'
-import GameCarouselLoader from '@/core/loaders/GameCarouselLoader'
 import { useAppStore } from '@/stores/app.store'
 
 import type { iUpdateGameCarouselCommand, iGameCarouselCommand } from '@/core/services/GameCarouselService'
 import { getS3FileUrl } from '@/core/utils/s3Utils'
+import GameCarouselService from '@/core/services/GameCarouselService'
 
 export type tCarouselItem = {
   imageUrl: string | null
@@ -65,7 +65,7 @@ export const useGameCarouselStore = defineStore('gameCarouselStore', {
 
     async getAllCarousels(): Promise<GameCarouselModel[]> {
       return await useAppStore().execWithPending(async () => {
-        const carousels = await GameCarouselLoader.getAll()
+        const carousels = await GameCarouselService.getAllCarousels()
         this.setCarousels(carousels)
         const carouselFormCommands: iGameCarouselFormCommand[] = carousels.map((carousel) => {
           return {
@@ -89,25 +89,25 @@ export const useGameCarouselStore = defineStore('gameCarouselStore', {
 
     async getCarouselById(id: number): Promise<GameCarouselModel | null> {
       return await useAppStore().execWithPending(async () => {
-        return await GameCarouselLoader.getById(id)
+        return await GameCarouselService.getById(id)
       })
     },
 
     async createCarousel(carousel: iGameCarouselCommand): Promise<void> {
       await useAppStore().execWithPending(async () => {
-        await GameCarouselLoader.createCarousel(carousel)
+        await GameCarouselService.createCarousel(carousel)
       })
     },
 
     async updateCarousel(id: number, carousel: iUpdateGameCarouselCommand): Promise<void> {
       await useAppStore().execWithPending(async () => {
-        await GameCarouselLoader.updateCarousel(id, carousel)
+        await GameCarouselService.updateCarousel(id, carousel)
       })
     },
 
     async deleteCarousel(id: number): Promise<void> {
       await useAppStore().execWithPending(async () => {
-        await GameCarouselLoader.deleteCarousel(id)
+        await GameCarouselService.deleteCarousel(id)
       })
     },
   },

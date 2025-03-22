@@ -1,10 +1,10 @@
 import { defineStore } from 'pinia'
 import UserModel from '@/core/models/UserModel'
-import UserLoader from '@/core/loaders/UserLoader'
 import { useRouter } from 'vue-router'
 import { AxiosError } from 'axios'
 import { notify } from '@/plugins/notyf'
 import { SensitiveData } from '@/core/types/SensitiveData'
+import UserService from '../core/services/UserService'
 
 export const useUserStore = defineStore('userStore', {
   state: () => ({
@@ -13,7 +13,7 @@ export const useUserStore = defineStore('userStore', {
   actions: {
     async fetchUserById(id: number): Promise<UserModel | null> {
       try {
-        return await UserLoader.getById(id)
+        return await UserService.getById(id)
       } catch (error) {
         return this.manageError(error as AxiosError)
       }
@@ -21,7 +21,7 @@ export const useUserStore = defineStore('userStore', {
 
     async fetchUserByUsernameOrEmail(usernameOrEmail: string): Promise<void> {
       try {
-        this.users = await UserLoader.getByUsernameOrEmail(usernameOrEmail)
+        this.users = await UserService.getByUsernameOrEmail(usernameOrEmail)
       } catch (error) {
         await this.manageError(error as AxiosError)
       }
@@ -29,7 +29,7 @@ export const useUserStore = defineStore('userStore', {
 
     async fetchAllUsers(): Promise<UserModel[]> {
       try {
-        const users: UserModel[] = await UserLoader.getAll()
+        const users: UserModel[] = await UserService.getAll()
         this.users = users
         return users
       } catch (error) {
@@ -40,7 +40,7 @@ export const useUserStore = defineStore('userStore', {
 
     async updateUser(user: UserModel): Promise<void> {
       try {
-        await UserLoader.updateUser(user.id, user)
+        await UserService.updateUser(user.id, user)
       } catch (error) {
         await this.manageError(error as AxiosError)
       }
@@ -48,7 +48,7 @@ export const useUserStore = defineStore('userStore', {
 
     async deleteUser(id: number): Promise<void> {
       try {
-        await UserLoader.deleteUser(id)
+        await UserService.deleteUser(id)
       } catch (error) {
         await this.manageError(error as AxiosError)
       }
@@ -56,10 +56,18 @@ export const useUserStore = defineStore('userStore', {
 
     async updateUserRole(userId: number, roleId: number): Promise<void> {
       try {
-        await UserLoader.updateUserRole(userId, roleId)
+        await UserService.updateUserRole(userId, roleId)
         notify.success('User role updated')
       } catch (error) {
         await this.manageError(error as AxiosError)
+      }
+    },
+
+    async getVarsEnvironmentForUser(): Promise<SensitiveData | null> {
+      try {
+        return await UserService.getVarsEnvironmentForUser()
+      } catch (error) {
+        return await this.manageError(error as AxiosError)
       }
     },
 
@@ -71,14 +79,6 @@ export const useUserStore = defineStore('userStore', {
         console.error(error.message)
       }
       return null
-    },
-
-    async getVarsEnvironmentForUser(): Promise<SensitiveData | null> {
-      try {
-        return await UserLoader.getVarsEnvironmentForUser()
-      } catch (error) {
-        return await this.manageError(error as AxiosError)
-      }
     },
   },
 })

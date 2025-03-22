@@ -63,7 +63,7 @@ import DashBoardCreateGameView from '@/views/dashboard/GameManager/DashBoardCrea
 import DashBoardChangeLogCreateView from '@/views/dashboard/ChangeLogsManager/DashBoardChangeLogCreateView.vue'
 import DashboardShopManagerView from '@/views/dashboard/Shop/DashboardShopManagerView.vue'
 import DashboardMailManagerView from '@/views/dashboard/Mail/DashboardMailManagerView.vue'
-import DashboardShopManagerUpdateView from '@/views/dashboard/Shop/Update/DashboardShopManagerUpdateView.vue'
+import DashboardShopUpdateProductView from '../views/dashboard/Shop/Update/DashboardShopUpdateProductView.vue'
 import DashboardShopCreateProductView from '@/views/dashboard/Shop/Create/DashboardShopCreateProductView.vue'
 import DashboardShopCreateProductDiscountView from '@/views/dashboard/Shop/Create/DashboardShopCreateProductDiscountView.vue'
 import DashboardShopCreateProductGameServerView from '@/views/dashboard/Shop/Create/DashboardShopCreateProductGameServerView.vue'
@@ -437,7 +437,7 @@ const routes: Readonly<RouteRecordRaw[]> = [
       {
         path: 'shop-manager/edit-product/:productId',
         name: 'dashboard/shop-manager/edit/product',
-        component: DashboardShopManagerUpdateView,
+        component: DashboardShopUpdateProductView,
         beforeEnter: roleBasedAccessMiddleware,
       },
       {

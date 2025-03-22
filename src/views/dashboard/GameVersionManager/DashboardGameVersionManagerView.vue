@@ -1,5 +1,6 @@
 <template>
   <div>
+    <!-- Le bouton pour créer une nouvelle version de jeu -->
     <div class="flex items-center justify-end px-4 pt-6 sm:px-6 lg:px-8">
       <CrzButton to="/dashboard/game-version-manager/create">
         <CrzIcon :width="20" :height="20" mode="stroke" name="plus" />
@@ -7,10 +8,12 @@
       </CrzButton>
     </div>
 
+    <!-- Loader en attendant le chargement des versions de jeu -->
     <div v-if="loadingGameVersions" class="flex items-center justify-center">
       <CrzSpinner />
     </div>
 
+    <!-- Tableau des versions des jeux -->
     <GameVersionsTable v-if="!loadingGameVersions" :game-versions="gameVersions" @deleted="fetchGameVersions" />
   </div>
 </template>
@@ -32,8 +35,18 @@ setMeta({
 })
 
 /* REFS */
+/**
+ * Loader pour le chargement des versions de jeu en attendant
+ * le chargement des données
+ * @type {Ref<boolean>}
+ */
 const loadingGameVersions: Ref<boolean> = ref(true)
-let gameVersions: Ref<GameVersionModel[]> = ref([])
+
+/**
+ * Liste des versions des jeux
+ * @type {Ref<GameVersionModel[]>}
+ */
+const gameVersions: Ref<GameVersionModel[]> = ref([])
 
 /* METHODS */
 /**
@@ -42,11 +55,11 @@ let gameVersions: Ref<GameVersionModel[]> = ref([])
  */
 const fetchGameVersions: () => Promise<void> = async (): Promise<void> => {
   gameVersions.value = await GameVersionService.getAllGameVersions()
+  loadingGameVersions.value = false
 }
 
 /* HOOKS */
 onMounted(async (): Promise<void> => {
   await fetchGameVersions()
-  loadingGameVersions.value = false
 })
 </script>

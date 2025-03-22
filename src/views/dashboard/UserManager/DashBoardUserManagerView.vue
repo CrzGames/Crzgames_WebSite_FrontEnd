@@ -1,5 +1,6 @@
 <template>
   <div>
+    <!-- Tableau des utilisateurs -->
     <UserTable
       :users="userStore.users"
       :user-role="userRoleStore.userRoles"
@@ -23,19 +24,23 @@ setMeta({
 })
 
 /* STORE */
-const userStore = useUserStore()
-const userRoleStore = useUserRoleStore()
+const userStore: any = useUserStore()
+const userRoleStore: any = useUserRoleStore()
 
 /* HOOKS */
+/**
+ * hook onMounted
+ * @returns {Promise<void>}
+ */
 onMounted(async (): Promise<void> => {
   await Promise.all([userRoleStore.fetchAllUserRoles(), userStore.fetchAllUsers()])
 })
 
 /* METHODS */
 /**
- * Update the user role
- * @param {UserModel} params.user - The user
- * @param {UserRoleModel} params.userRole - The user role
+ * Met à jour le rôle d'un utilisateur
+ * @param {UserModel} params.user - L'utilisateur
+ * @param {UserRoleModel} params.userRole - Le rôle de l'utilisateur
  * @returns {Promise<void>}
  */
 const onUpdateUserRole: (params: { user: UserModel; userRole: UserRoleModel }) => Promise<void> = async (params: {

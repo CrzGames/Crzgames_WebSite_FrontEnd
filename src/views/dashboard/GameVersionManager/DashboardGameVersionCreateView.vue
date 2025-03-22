@@ -1,5 +1,6 @@
 <template>
   <div>
+    <!-- Le formulaire de création de version d'un jeu -->
     <GameVersionCreateForm />
   </div>
 </template>

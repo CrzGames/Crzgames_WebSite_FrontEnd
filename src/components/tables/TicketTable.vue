@@ -259,18 +259,7 @@ onMounted(async (): Promise<void> => {
     tickets.value = await ticketStore.fetchUserTicket()
   }
 
-  /**
-   * On filtre les tickets par email et username, seulement si l'utilisateur 
-   * est sur la route /dashboard/support donc connecté en tant que support
-   * Sinon, on affiche tous les tickets de l'utilisateur connecté pour ces propres tickets
-   */
-  if (ticketRoute.value === 'dashboard/support-ticket') {
-    filterAndSortTickets()
-  } else {
-    if (!!tickets.value) {
-      filteredTickets.value = tickets.value
-    }
-  }
+  filterAndSortTickets()
 })
 
 /* METHODS */
@@ -305,7 +294,10 @@ const filterAndSortTickets: () => void = (): void => {
 
   // Filtrage des tickets selon le statut sélectionné
   if (selectedStatus.value) {
-    filteredTicketsTmp = filteredTicketsTmp.filter((ticket: TicketModel) => ticket?.status?.name === selectedStatus.value)
+    filteredTicketsTmp = filteredTicketsTmp.filter((ticket: TicketModel): boolean => {
+      const statusName: string = ticketStore.ticketStatusById(ticket.ticket_statuses_id)?.name
+      return statusName === selectedStatus.value
+    })
   }
 
   // Filtrage des tickets selon l'ordre de tri sélectionné

@@ -1,17 +1,26 @@
 <template>
   <section class="flex h-full items-start justify-center p-4 sm:items-center">
+    <!-- Contient : Logo, Titre, Sous-titre, Champ de code de vérification -->
     <div class="mx-auto max-w-lg">
       <div class="flex flex-col gap-4">
+        <!-- Logo -->
         <CrzLogo :size="50" class="mb-2 mt-8 justify-center" large />
+
+        <!-- Titre -->
         <h1 class="text-center text-2xl font-bold sm:text-3xl">Account Verification</h1>
+
+        <!-- Explique à l'utilisateur que le code de vérification a été envoyé à son email affiché -->
         <h2 class="mb-3 text-center text-sm sm:text-base">
           Enter the security code sent to :
           <b style="color: rgb(224, 161, 0)">{{ email }}</b>
         </h2>
+
+        <!-- Champ de code de vérification -->
         <PinCode @confirm="handleVerify" />
       </div>
     </div>
 
+    <!-- Modal qui s'affiche si le code de vérification est invalide -->
     <CrzConfirmModal
       :show="showModal"
       :title="'Code activation invalid'"

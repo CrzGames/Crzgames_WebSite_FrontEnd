@@ -1,4 +1,5 @@
 <template>
+  <!-- Spinner + message de logout en cours -->
   <div class="flex h-full flex-col items-center justify-center gap-8">
     <CrzSpinner />
     <p class="text-base font-medium text-white">Logout in progress...</p>
@@ -18,7 +19,7 @@ setMeta({
 })
 
 /* STORES */
-const authStore = useAuthStore()
+const authStore: any = useAuthStore()
 
 /* HOOKS */
 /**

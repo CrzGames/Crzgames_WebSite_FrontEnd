@@ -144,15 +144,15 @@
       class="fixed top-0 z-10 block h-screen w-full overflow-y-auto bg-blue-900 backdrop-blur-[20px] transition-transform duration-300 ease-in-out md:hidden"
     >
       <ul class="fixed top-28 grid w-full gap-3 px-5">
+        <!-- Boutton pour aller sur la page d'accueil -->
         <li class="select-none transition-all duration-200 ease-in-out">
-          <!-- Boutton pour aller sur la page d'accueil -->
-          <li class="select-none transition-all duration-200 ease-in-out">
-            <NavBarItem to="/" @click="onClickLink">
-              <CrzIcon name="home" mode="stroke" :width="20" :height="20" color="rgba(255, 255, 255, 0.5)" />
-              <span>Home</span>
-            </NavBarItem>
-          </li>
+          <NavBarItem to="/" @click="onClickLink">
+            <CrzIcon name="home" mode="stroke" :width="20" :height="20" color="rgba(255, 255, 255, 0.5)" />
+            <span>Home</span>
+          </NavBarItem>
+        </li>
 
+        <li class="select-none transition-all duration-200 ease-in-out">
           <!-- Boutton menu déroulant pour les jeux -->
           <div @click="menus.gamesMenu = !menus.gamesMenu" class="relative">
             <NavBarItem class="mb-2">

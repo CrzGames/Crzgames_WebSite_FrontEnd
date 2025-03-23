@@ -137,13 +137,20 @@
       </div>
     </nav>
 
+    <!-- Overlay pour fermer le menu lorsqu'on clique en dehors -->
+    <div
+      v-if="openNavigationDrawer"
+      class="fixed inset-0 z-40 bg-black opacity-30 lg:hidden"
+      @click="openNavigationDrawer = false"
+    ></div>
+
     <!-- Navigation qui s'affiche sur mobile / tablette (en dessous de 1024px) -->
     <div
       :class="[
         openNavigationDrawer ? 'translate-x-0' : '-translate-x-full',
         openNavigationDrawer ? 'z-50' : 'z-10'
       ]"
-      class="fixed top-0 block h-screen w-[480px] overflow-y-auto bg-blue-900 backdrop-blur-[20px] transition-transform duration-300 ease-in-out lg:hidden"
+      class="fixed top-0 block h-screen w-[510px] overflow-y-auto bg-blue-900 backdrop-blur-[20px] transition-transform duration-300 ease-in-out lg:hidden"
     >
       <div class="sticky top-0 z-50 bg-blue-900">
         <nav
@@ -301,94 +308,158 @@ import MenuBurger from '@/components/buttons/MenuBurger.vue'
 import { useAuthStore } from '@/stores/auth.store'
 import { useGameStore } from '@/stores/game.store'
 import UserModel from '@/core/models/UserModel'
-import TicketService from '@/core/services/TicketService'
 
 /* STORE */
 const gameStore: any = useGameStore()
 
-/*REACTIVE*/
+/* REACTIVE */
+/**
+ * Reactive pour gérer l'ouverture/fermeture des menus
+ * @type {Record<string, boolean>}
+ */
 const menus = reactive<Record<string, boolean>>({
   accountMenu: false,
   gamesMenu: false,
 })
 
-/*REFS*/
+/* REFS */
+/**
+ * Ref pour gérer le scroll de la page
+ */
 const isTop: Ref<boolean> = ref(true)
+
+/**
+ * Ref pour gérer l'ouverture/fermeture du menu mobile / tablette (en dessous de 1024px)
+ * @type {Ref<boolean>}
+ */
 const openNavigationDrawer: Ref<boolean> = ref(false)
+
+/**
+ * Ref pour gérer l'utilisateur connecté
+ * @type {Ref<UserModel | undefined>}
+ */
 const user: Ref<UserModel | undefined> = ref(useAuthStore().user)
+
+/**
+ * Ref pour gérer si l'utilisateur est connecté
+ * @type {Ref<boolean>}
+ */
 const userIsConnected: Ref<boolean> = ref(useAuthStore().isConnected)
+
+/**
+ * TODO: A faire via des sockets
+ * Ref pour gérer le nombre de ticket ouvert par l'utilisateur
+ * @type {Ref<number>}
+ */
 const userOpenTicketCount: Ref<number> = ref(0)
 
-/*DATAS*/
+/* DATA */
+/**
+ * Variable pour gérer le timeout de la fermeture des menus
+ * @type {{ [key: string]: number | undefined }}
+ */
 let timeoutId: { [key: string]: number | undefined } = {}
 
-/*METHODS*/
+/* HOOKS */
+/**
+ * hook onMounted
+ * @return {Promise<void>}
+ */
+onMounted( (): void => {
+  window.addEventListener('scroll', handleScroll)
+})
+
+/**
+ * hook onUnmounted
+ * @return {void}
+ */
+onUnmounted((): void => {
+  window.removeEventListener('scroll', handleScroll)
+  document.body.classList.remove('no-scroll')
+})
+
+/* METHODS */
+/**
+ * Méthode pour tronquer le nom d'utilisateur si celui-ci est trop long
+ * dans le menu de navigation "Account"
+ * @param {string} username - Nom d'utilisateur
+ * @return {string}
+ */
 const truncateUsername: (username: string) => string = (username: string): string => {
   const maxLength: number = 8
   return username.length > maxLength ? username.slice(0, maxLength) + '...' : username
 }
 
-const onClickLink = (): void => {
+/**
+ * Méthode pour gérer le click sur un lien
+ * Ferme le menu mobile / tablette (en dessous de 1024px), et les menus déroulants
+ * @return {void}
+ */
+const onClickLink: () => void = (): void => {
   openNavigationDrawer.value = false
   menus.gamesMenu = false
   menus.accountMenu = false
 }
-const openGamesMenu = (): void => {
+
+/**
+ * Méthode pour ouvrir le menu des jeux
+ * @return {void}
+ */
+const openGamesMenu: () => void = (): void => {
   menus.gamesMenu = true
   cancelDelayedMouseLeave('gamesMenu')
 }
 
-const openAccountMenu = (): void => {
+/**
+ * Méthode pour ouvrir le menu de l'utilisateur
+ * @return {void}
+ */
+const openAccountMenu: () => void = (): void => {
   menus.accountMenu = true
   cancelDelayedMouseLeave('accountMenu')
 }
-const delayedMouseLeave = (menuName: string): void => {
-  // Aucune vérification pour nullité nécessaire ici
+
+/**
+ * Méthode pour gérer le mouseleave avec un délai
+ * @param {string} menuName - Nom du menu
+ * @return {void}
+ */
+const delayedMouseLeave: (menuName: string) => void = (menuName: string): void => {
   timeoutId[menuName] = window.setTimeout(() => {
     menus[menuName] = false
   }, 200)
 }
 
-const cancelDelayedMouseLeave = (menuName: string): void => {
+/**
+ * Méthode pour annuler le délai du mouseleave
+ * @param {string} menuName - Nom du menu
+ * @return {void}
+ */
+const cancelDelayedMouseLeave: (menuName: string) => void = (menuName: string): void => {
   if (timeoutId[menuName]) {
     window.clearTimeout(timeoutId[menuName])
     timeoutId[menuName] = undefined
   }
 }
-const handleScroll = (): void => {
+
+/**
+ * Méthode pour gérer le scroll de la page
+ * @return {void}
+ */
+const handleScroll: () => void = (): void => {
   isTop.value = window.scrollY <= 50
 }
 
-const userFetchOpenTickets: () => Promise<void> = async (): Promise<void> => {
-  if (user.value?.id) {
-    userOpenTicketCount.value = await TicketService.getTicketsCountByStatusOpenForUser(user.value.id)
-  }
-}
-
-/* LIFECYCLE */
-let intervalId: NodeJS.Timeout
-onMounted(async (): Promise<void> => {
-  try {
-    window.addEventListener('scroll', handleScroll)
-    if (user.value?.id) {
-      await userFetchOpenTickets()
-    }
-    intervalId = setInterval(userFetchOpenTickets, 300000) // Refresh every 5 minutes
-  } catch (error) {
-    console.error('Error in mounted hook:', error)
-  }
-})
-
-onUnmounted(() => {
-  clearInterval(intervalId)
-  window.removeEventListener('scroll', handleScroll)
-  // Assurer que le scroll est réactivé au démontage du composant
-  document.body.classList.remove('no-scroll')
-})
-
-// Watch pour gérer le scroll de la page lorsque le menu est ouvert/fermé
-watch(openNavigationDrawer, (newValue) => {
-  if (newValue) {
+/* WATCH */
+/**
+ * Watch pour gérer le scroll de la page lorsque le menu est ouvert/fermé
+ * sur mobile / tablette (en dessous de 1024px)
+ * Cela permet de désactiver le scroll de la page + de masquer la scrollbar x et y
+ * @param {Ref<boolean>} isOpenNavbarMobile - Ouvert ou fermé le menu mobile
+ * @return {void}
+ */
+watch(openNavigationDrawer, (isOpenNavbarMobile: boolean): void => {
+  if (isOpenNavbarMobile) {
     document.body.classList.add('no-scroll')
   } else {
     document.body.classList.remove('no-scroll')
@@ -447,7 +518,7 @@ watch(openNavigationDrawer, (newValue) => {
 </style>
 
 <style lang="scss">
-/* Désactiver le scroll de la page lorsque le menu est ouvert */
+/* Désactiver le scroll de la page lorsque le menu mobile / tablette est ouvert */
 .no-scroll {
   overflow: hidden;
 }

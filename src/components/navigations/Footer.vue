@@ -1,11 +1,12 @@
 <template>
   <footer class="z-5 relative w-full border-t border-zinc-500 bg-gray-800 px-4 py-10 sm:px-6 lg:px-8">
-    <!-- Grid -->
     <div class="mb-10 grid grid-cols-2 gap-6 md:grid-cols-4 lg:grid-cols-6">
+      <!-- Le logo -->
       <div class="col-span-full hidden items-center lg:col-span-1 lg:grid">
         <CrzLogo large />
       </div>
-      <!-- End Col -->
+
+      <!-- Les liens -->
       <div v-for="group in footerLinks" :key="group.title">
         <h4 class="font-serif text-sm font-semibold uppercase text-gray-100">{{ group.title }}</h4>
         <div class="mt-3 grid space-y-3 font-serif text-sm">
@@ -14,10 +15,9 @@
           </CrzLink>
         </div>
       </div>
-      <!-- End Col -->
     </div>
-    <!-- End Grid -->
 
+    <!-- Le logo pour les mobiles -->
     <div class="mt-5 border-t border-gray-700 pt-5">
       <div class="sm:flex sm:items-center sm:justify-between">
         <div class="flex w-full flex-wrap items-end justify-center gap-4 sm:justify-between">
@@ -26,10 +26,10 @@
           </div>
         </div>
 
+        <!-- Le texte de fin qui contient le copyrigth -->
         <p class="mt-6 w-full text-center font-serif text-xs font-medium text-gray-300 sm:mt-3 sm:text-end sm:text-sm">
           © {{ currentYear }} CrzGames. All rights reserved.
         </p>
-        <!-- End Col -->
       </div>
     </div>
   </footer>
@@ -40,10 +40,36 @@ import CrzLogo from '@/components/common/ui/CrzLogo.vue'
 import { DateTime } from 'luxon'
 import CrzLink from '@/components/common/core/CrzLink.vue'
 
+/* TYPES */
+/**
+ * @type {object} FooterLink
+ * @property {string} title - Le titre du groupe de liens
+ * @property {object[]} links - Les liens du groupe
+ * @property {boolean} links.externalLink - Si le lien est externe
+ * @property {string} links.title - Le titre du lien
+ * @property {string} links.link - Le lien
+ */
+type FooterLink = {
+  title: string
+  links: {
+    externalLink: boolean
+    title: string
+    link: string
+  }[]
+}
+
 /* DATA */
+/**
+ * L'année courante pour le footer pour le copyrigth
+ * @type {number}
+ */
 const currentYear: number = DateTime.now().year
 
-const footerLinks = [
+/**
+ * Les liens du footer
+ * @type {FooterLink[]}
+ */
+const footerLinks: FooterLink[] = [
   {
     title: 'Account',
     links: [

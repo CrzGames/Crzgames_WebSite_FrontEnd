@@ -9,18 +9,28 @@
 </template>
 
 <script lang="ts" setup>
-/* PROPS */
 import { computed } from 'vue'
+import type { ComputedRef } from 'vue'
 
-const props = defineProps({
+/* TYPES */
+/**
+ * @type {object} Props
+ * @property {string} to - La route vers laquelle rediriger
+ */
+type Props = {
+  to?: string | null
+}
+
+/* PROPS */
+const props: Props = defineProps({
   to: {
     type: String,
     default: null,
   },
 })
 
-/*COMPUTED*/
-const tag = computed(() => {
+/* COMPUTED REFS */
+const tag: ComputedRef<string> = computed((): string => {
   return props.to ? 'router-link' : 'button'
 })
 </script>

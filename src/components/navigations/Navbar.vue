@@ -5,7 +5,7 @@
       :class="isTop ? 'sticky top-0 border-b' : 'w-full md:absolute md:top-4 md:w-auto md:rounded-lg md:border'"
       class="inset-x-4 z-20 mx-auto my-0 box-border flex flex-row items-center justify-between gap-4 border-b border-zinc-500 bg-blue-700 p-3 backdrop-blur-[20px] transition-all duration-300 ease-in-out md:flex-col lg:h-[72px] lg:flex-row lg:gap-0"
     >
-      <!-- Menu Button -->
+      <!-- Menu Burger pour mobile -->
       <MenuButton class="block md:hidden" :open="openNavigationDrawer" @update:open="openNavigationDrawer = $event" />
 
       <!-- Logo clickable, permet de revenir à la page d'accueil -->

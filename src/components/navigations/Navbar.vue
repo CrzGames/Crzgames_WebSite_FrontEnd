@@ -150,7 +150,7 @@
         openNavigationDrawer ? 'translate-x-0' : '-translate-x-full',
         openNavigationDrawer ? 'z-50' : 'z-10'
       ]"
-      class="fixed top-0 block h-screen w-[510px] overflow-y-auto bg-blue-900 backdrop-blur-[20px] transition-transform duration-300 ease-in-out lg:hidden"
+      class="fixed top-0 block h-screen w-[510px] max-w-full overflow-y-auto bg-blue-900 backdrop-blur-[20px] transition-transform duration-300 ease-in-out lg:hidden"
     >
       <div class="sticky top-0 z-50 bg-blue-900">
         <nav
@@ -176,7 +176,7 @@
           <div @click="toggleGamesMenu" class="relative">
             <NavBarItem>
               <span class="flex items-center gap-x-2">
-                <span>Games</span>
+                <span class="text-lg">Games</span>
                 <CrzIcon name="chevron-down" mode="stroke" :width="18" :height="18" color="rgba(255, 255, 255, 0.5)" />
               </span>
             </NavBarItem>
@@ -186,9 +186,9 @@
               class="h-fit w-auto rounded-lg"
               id="menu-games"
             >
-              <div class="grid gap-2 text-base font-medium pl-5">
+              <div class="grid gap-2 text-lg font-medium pl-5">
                 <template v-for="game in gameStore.games">
-                  <NavBarItem v-if="game" :key="game.id" :to="`/game/${game.title}`" @click="onClickLink">
+                  <NavBarItem class="text-lg" v-if="game" :key="game.id" :to="`/game/${game.title}`" @click="onClickLink">
                     {{ game.title }}
                   </NavBarItem>
                 </template>
@@ -201,21 +201,21 @@
         <!-- Boutton pour aller sur la page des news -->
         <li class="select-none transition-all duration-200 ease-in-out">
           <NavBarItem to="/news" @click="onClickLink">
-            <span>News</span>
+            <span class="text-lg">News</span>
           </NavBarItem>
         </li>
 
         <!-- Boutton pour aller sur la page du shop -->
         <li class="select-none transition-all duration-200 ease-in-out">
           <NavBarItem v-if="userIsConnected" to="/shop" @click="onClickLink">
-            <span>Shop</span>
+            <span class="text-lg">Shop</span>
           </NavBarItem>
         </li>
 
         <!-- Boutton pour aller sur la page du dashboard -->
         <li class="select-none transition-all duration-200 ease-in-out">
           <NavBarItem v-if="userIsConnected && user?.isSupport" to="/dashboard" @click="onClickLink">
-            <span>Dashboard</span>
+            <span class="text-lg">Dashboard</span>
           </NavBarItem>
         </li>
 
@@ -226,7 +226,7 @@
             <NavBarItem class="mb-2">
               <CrzIcon name="user" mode="stroke" :width="20" :height="20" color="rgba(255, 255, 255, 0.5)" />
               <span class="flex items-center gap-x-2">
-                <span>
+                <span class="text-lg">
                   {{ user && userIsConnected ? truncateUsername(user?.username) : 'Account' }}
                 </span>
                 <CrzIcon name="chevron-down" mode="stroke" :width="18" :height="18" color="rgba(255, 255, 255, 0.5)" />
@@ -238,7 +238,7 @@
               class="h-fit w-auto rounded-lg"
               id="menu-account"
             >
-              <div class="grid gap-2 text-base font-medium pl-5">
+              <div class="grid gap-2 text-lg font-medium pl-5">
                 <!-- Si l'utilisateur n'est pas connecté, affiche les boutons Login -->
                 <NavBarItem v-if="!userIsConnected" to="/login" @click="onClickLink">
                   <CrzIcon name="log-in" mode="stroke" :width="20" :height="20" />
@@ -288,7 +288,7 @@
           <CrzButton size="md" to="/download-launcher" @click="onClickLink">
             <span class="flex items-center gap-2">
               <CrzIcon name="download" mode="stroke" :width="20" :height="20" />
-              <span>Download launcher</span>
+              <span class="text-lg">Download launcher</span>
             </span>
           </CrzButton>
         </li>
@@ -563,6 +563,19 @@ watch(openNavigationDrawer, (isOpenNavbarMobile: boolean): void => {
   box-shadow: 0 0 6px rgba(0, 0, 0, 0.1);
   font-size: 10px;
   padding: 0;
+}
+
+/* Centrer l'icône (croix + logo) lorsque la largeur de l'écran est <= 510px */
+@media (max-width: 510px) {
+  nav {
+    flex-direction: row; /* Garder en ligne */
+    justify-content: center; /* Centrer les éléments */
+    gap: 0; /* Réduire l'espace entre les éléments */
+  }
+
+  .flex-1 {
+    flex: 0 0 auto; /* Ne pas étendre le conteneur du logo */
+  }
 }
 
 /* Entre 768px et 1024px, ajuster le centrage vertical de l'icône burger */

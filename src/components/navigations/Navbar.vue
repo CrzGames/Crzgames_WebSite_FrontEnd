@@ -186,7 +186,7 @@
               class="h-fit w-auto rounded-lg"
               id="menu-games"
             >
-              <div class="grid gap-2 text-lg font-medium pl-5">
+              <div class="grid gap-2 text-lg font-medium pl-5 max-h-[250px] overflow-y-auto">
                 <template v-for="game in sortedGames">
                   <NavBarItem class="text-lg" v-if="game" :key="game.id" :to="`/game/${game.title}`" @click="onClickLink">
                     {{ game.title }}

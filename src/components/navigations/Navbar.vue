@@ -6,7 +6,7 @@
       class="inset-x-4 z-20 mx-auto my-0 box-border flex flex-row items-center justify-between gap-4 border-b border-zinc-500 bg-blue-700 p-3 backdrop-blur-[20px] transition-all duration-300 ease-in-out md:flex-col lg:h-[72px] lg:flex-row lg:gap-0"
     >
       <!-- Menu Burger pour la navigation mobile / tablette (en dessous de 1024px) -->
-      <MenuButton
+      <MenuBurger
         class="block lg:hidden"
         :open="openNavigationDrawer"
         @update:open="openNavigationDrawer = $event"
@@ -153,7 +153,7 @@
           class="z-20 mx-auto my-0 box-border flex flex-row items-center justify-between gap-4 border-b border-zinc-500 bg-blue-700 p-3 backdrop-blur-[20px] transition-all duration-300 ease-in-out md:flex-col lg:h-[72px] lg:flex-row lg:gap-0"
         >
           <!-- Menu Burger pour la navigation mobile / tablette (en dessous de 1024px) -->
-          <MenuButton
+          <MenuBurger
             class="block lg:hidden"
             :open="openNavigationDrawer"
             @update:open="openNavigationDrawer = $event"
@@ -165,8 +165,7 @@
           </div>
         </nav>
       </div>
-
-      <ul class="grid w-full gap-3">
+      <ul class="grid w-full gap-3 px-5 pt-4">
         <li class="select-none transition-all duration-200 ease-in-out">
           <!-- Boutton menu déroulant pour les jeux -->
           <div @click="menus.gamesMenu = !menus.gamesMenu" class="relative">
@@ -182,7 +181,7 @@
               class="h-fit w-auto rounded-lg"
               id="menu-games"
             >
-              <div class="grid gap-2 text-base font-medium">
+              <div class="grid gap-2 text-base font-medium pl-5">
                 <template v-for="game in gameStore.games">
                   <NavBarItem v-if="game" :key="game.id" :to="`/game/${game.title}`" @click="onClickLink">
                     {{ game.title }}
@@ -235,7 +234,7 @@
               class="h-fit w-auto rounded-lg"
               id="menu-account"
             >
-              <div class="grid gap-2 text-base font-medium">
+              <div class="grid gap-2 text-base font-medium pl-5">
                 <!-- Si l'utilisateur n'est pas connecté, affiche les boutons Login -->
                 <NavBarItem v-if="!userIsConnected" to="/login" @click="onClickLink">
                   <CrzIcon name="log-in" mode="stroke" :width="20" :height="20" />
@@ -281,7 +280,7 @@
         </li>
 
         <!-- Boutton pour aller sur la page de téléchargement du launcher -->
-        <li class="ml-3 select-none transition-all duration-200 ease-in-out w-fit">
+        <li class="ml-2 select-none transition-all duration-200 ease-in-out w-fit">
           <CrzButton size="md" to="/download-launcher" @click="onClickLink">
             <span class="flex items-center gap-2">
               <CrzIcon name="download" mode="stroke" :width="20" :height="20" />
@@ -301,7 +300,7 @@ import CrzIcon from '@/components/common/ui/CrzIcon.vue'
 import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import NavBarItem from '@/components/navigations/NavBarItem.vue'
-import MenuButton from '@/components/buttons/MenuButton.vue'
+import MenuBurger from '@/components/buttons/MenuBurger.vue'
 import { useAuthStore } from '@/stores/auth.store'
 import { useGameStore } from '@/stores/game.store'
 import UserModel from '@/core/models/UserModel'

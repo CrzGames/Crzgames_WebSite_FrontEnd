@@ -35,11 +35,11 @@
             <!-- Menu déroulant pour les jeux -->
             <div
               :class="menus.gamesMenu ? 'animate-fadeIn block' : 'hidden'"
-              class="absolute left-[0px] top-[58px] h-fit w-auto min-w-[320px] rounded-lg bg-gray-700 lg:left-[-100px]"
+              class="absolute left-0 top-[58px] h-fit w-auto rounded-lg bg-gray-700"
               id="menu-games"
             >
               <div class="p-3 text-base font-medium">
-                <template v-for="game in gameStore.games">
+                <template v-for="game in sortedGames">
                   <NavBarItem v-if="game" :key="game.id" :to="`/game/${game.title}`" @click="onClickLink">
                     {{ game.title }}
                   </NavBarItem>
@@ -79,7 +79,7 @@
             <!-- Menu déroulant pour la page Account (Account Settings, Payment Orders, Support, Logout) -->
             <div
               :class="menus.accountMenu ? 'animate-fadeIn block' : 'hidden'"
-              class="absolute left-[-100px] top-[60px] h-fit w-auto min-w-[320px] rounded-lg bg-gray-700"
+              class="absolute left-0 top-[60px] h-fit w-auto rounded-lg bg-gray-700"
               id="menu-account"
             >
               <div class="p-3 text-base font-medium">
@@ -187,7 +187,7 @@
               id="menu-games"
             >
               <div class="grid gap-2 text-lg font-medium pl-5">
-                <template v-for="game in gameStore.games">
+                <template v-for="game in sortedGames">
                   <NavBarItem class="text-lg" v-if="game" :key="game.id" :to="`/game/${game.title}`" @click="onClickLink">
                     {{ game.title }}
                   </NavBarItem>
@@ -262,7 +262,7 @@
                   <div class="relative-badge">
                     <CrzIcon name="mail" mode="fill" :width="20" :height="20" />
                     <!-- Pastille de notification -->
-                    <span v-if="userOpenTicketCount > 0" class="badge">{{ userOpenTicketCount }}</span>
+                    <span vif="userOpenTicketCount > 0" class="badge">{{ userOpenTicketCount }}</span>
                   </div>
                   Support
                 </NavBarItem>
@@ -301,13 +301,14 @@
 import CrzLogo from '@/components/common/ui/CrzLogo.vue'
 import CrzButton from '@/components/common/core/CrzButton.vue'
 import CrzIcon from '@/components/common/ui/CrzIcon.vue'
-import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { onMounted, onUnmounted, reactive, ref, watch, computed, ComputedRef } from 'vue'
 import type { Ref } from 'vue'
 import NavBarItem from '@/components/navigations/NavBarItem.vue'
 import MenuBurger from '@/components/buttons/MenuBurger.vue'
 import { useAuthStore } from '@/stores/auth.store'
 import { useGameStore } from '@/stores/game.store'
 import UserModel from '@/core/models/UserModel'
+import GameModel from '@/core/models/GameModel'
 
 /* STORE */
 const gameStore: any = useGameStore()
@@ -358,6 +359,15 @@ const userOpenTicketCount: Ref<number> = ref(0)
  * @type {Ref<boolean>}
  */
 const isDesktop: Ref<boolean> = ref(window.innerWidth >= 1024)
+
+/* COMPUTED REFS */
+/**
+ * Computed pour trier les jeux par ordre alphabétique
+ * @type {ComputedRef<GameModel[]>}
+ */
+const sortedGames: ComputedRef<GameModel[]> = computed((): GameModel[] => {
+  return [...gameStore.games].sort((a: GameModel, b: GameModel) => a.title.localeCompare(b.title))
+})
 
 /* DATA */
 /**
@@ -584,6 +594,22 @@ watch(openNavigationDrawer, (isOpenNavbarMobile: boolean): void => {
     flex-direction: row; /* Garder en ligne pour éviter le décalage vertical */
     align-items: center; /* Centrer verticalement */
     justify-content: space-between; /* Maintenir l'espacement entre les éléments */
+  }
+}
+
+/* Ajuster la position et la largeur des menus déroulants en mode desktop */
+@media (min-width: 1024px) {
+  #menu-games,
+  #menu-account {
+    top: 58px; /* Positionner le menu en dessous de la navbar */
+    left: 0; /* Aligner le menu à gauche du bouton */
+    min-width: unset; /* Supprimer la largeur minimale fixe */
+    width: max-content; /* Ajuster la largeur au contenu (texte le plus long) */
+  }
+
+  #menu-games > div,
+  #menu-account > div {
+    padding: 0.5rem 0.75rem; /* Réduire le padding pour ajuster la largeur */
   }
 }
 </style>

@@ -173,7 +173,7 @@
       <ul class="grid w-full gap-3 px-5 pt-4">
         <li class="select-none transition-all duration-200 ease-in-out">
           <!-- Boutton menu déroulant pour les jeux -->
-          <div @click="menus.gamesMenu = !menus.gamesMenu" class="relative">
+          <div @click="toggleGamesMenu" class="relative">
             <NavBarItem>
               <span class="flex items-center gap-x-2">
                 <span>Games</span>
@@ -222,7 +222,7 @@
         <!-- Boutton menu déroulant pour la page account settings, payment orders, support, logout etc. -->
         <li class="select-none transition-all duration-200 ease-in-out">
           <!-- Boutton pour la page Account si non connecté, sinon affiche le nom de l'utilisateur avec l'icône user -->
-          <div @click="menus.accountMenu = !menus.accountMenu" class="relative">
+          <div @click="toggleAccountMenu" class="relative">
             <NavBarItem class="mb-2">
               <CrzIcon name="user" mode="stroke" :width="20" :height="20" color="rgba(255, 255, 255, 0.5)" />
               <span class="flex items-center gap-x-2">
@@ -353,6 +353,12 @@ const userIsConnected: Ref<boolean> = ref(useAuthStore().isConnected)
  */
 const userOpenTicketCount: Ref<number> = ref(0)
 
+/**
+ * Ref pour suivre si la fenêtre est en mode desktop (largeur >= 1024px)
+ * @type {Ref<boolean>}
+ */
+const isDesktop: Ref<boolean> = ref(window.innerWidth >= 1024)
+
 /* DATA */
 /**
  * Variable pour gérer le timeout de la fermeture des menus
@@ -365,8 +371,10 @@ let timeoutId: { [key: string]: number | undefined } = {}
  * hook onMounted
  * @return {Promise<void>}
  */
-onMounted( (): void => {
+onMounted((): void => {
   window.addEventListener('scroll', handleScroll)
+  window.addEventListener('resize', handleResize)
+  handleResize() // Appeler une première fois pour initialiser isDesktop
 })
 
 /**
@@ -375,6 +383,7 @@ onMounted( (): void => {
  */
 onUnmounted((): void => {
   window.removeEventListener('scroll', handleScroll)
+  window.removeEventListener('resize', handleResize)
   document.body.classList.remove('no-scroll')
 })
 
@@ -402,21 +411,49 @@ const onClickLink: () => void = (): void => {
 }
 
 /**
- * Méthode pour ouvrir le menu des jeux
+ * Méthode pour ouvrir le menu des jeux en mode desktop
  * @return {void}
  */
 const openGamesMenu: () => void = (): void => {
+  menus.accountMenu = false // Ferme le menu Account
+  cancelDelayedMouseLeave('accountMenu')
   menus.gamesMenu = true
   cancelDelayedMouseLeave('gamesMenu')
 }
 
 /**
- * Méthode pour ouvrir le menu de l'utilisateur
+ * Méthode pour ouvrir le menu de l'utilisateur en mode desktop
  * @return {void}
  */
 const openAccountMenu: () => void = (): void => {
+  menus.gamesMenu = false // Ferme le menu Games
+  cancelDelayedMouseLeave('gamesMenu')
   menus.accountMenu = true
   cancelDelayedMouseLeave('accountMenu')
+}
+
+/**
+ * Méthode pour toggle le menu des jeux en mode mobile
+ * Ferme le menu Account si nécessaire
+ * @return {void}
+ */
+const toggleGamesMenu: () => void = (): void => {
+  if (!menus.gamesMenu) {
+    menus.accountMenu = false // Ferme le menu Account avant d'ouvrir Games
+  }
+  menus.gamesMenu = !menus.gamesMenu
+}
+
+/**
+ * Méthode pour toggle le menu de l'utilisateur en mode mobile
+ * Ferme le menu Games si nécessaire
+ * @return {void}
+ */
+const toggleAccountMenu: () => void = (): void => {
+  if (!menus.accountMenu) {
+    menus.gamesMenu = false // Ferme le menu Games avant d'ouvrir Account
+  }
+  menus.accountMenu = !menus.accountMenu
 }
 
 /**
@@ -448,6 +485,27 @@ const cancelDelayedMouseLeave: (menuName: string) => void = (menuName: string): 
  */
 const handleScroll: () => void = (): void => {
   isTop.value = window.scrollY <= 50
+}
+
+/**
+ * Méthode pour gérer le redimensionnement de la fenêtre
+ * Ferme le menu mobile si la largeur dépasse 1024px (mode desktop)
+ * Ne rouvre pas le menu mobile automatiquement lors du retour en mode mobile
+ * @return {void}
+ */
+const handleResize: () => void = (): void => {
+  const newIsDesktop = window.innerWidth >= 1024
+  if (newIsDesktop !== isDesktop.value) {
+    if (newIsDesktop) {
+      // Passage en mode desktop : fermer le menu mobile
+      openNavigationDrawer.value = false
+      // Fermer les menus déroulants si passage en mode desktop
+      menus.gamesMenu = false
+      menus.accountMenu = false
+    }
+    // Ne pas rouvrir automatiquement le menu mobile lors du retour en mode mobile
+    isDesktop.value = newIsDesktop
+  }
 }
 
 /* WATCH */

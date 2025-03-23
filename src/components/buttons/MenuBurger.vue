@@ -1,30 +1,28 @@
 <template>
-  <div
-    class="absolute left-5 flex h-6 w-6 cursor-pointer flex-col justify-center outline-none duration-200 active:scale-95"
+  <button
+    type="button"
+    class="absolute left-2.5 top-3 ml-auto inline-flex items-center rounded-lg bg-transparent p-2 text-sm text-gray-400"
     @click="onClickButton"
   >
-    <!-- Hamburger Icon -->
-    <span
-      class="absolute h-0.5 w-full origin-center rounded-2xl bg-white duration-200"
-      :class="props.open ? 'translate-y-0 ' : 'translate-y-[400%]'"
-    />
+    <!-- Afficher l'icône "x" lorsque le menu est ouvert -->
+    <CrzIcon v-if="props.open" name="x" />
 
-    <!-- Middle Line -->
-    <span class="absolute h-0.5 w-full origin-center rounded-2xl bg-white duration-200" />
-
-    <!-- Bottom Line -->
-    <span
-      class="absolute h-0.5 w-full origin-center rounded-2xl bg-white duration-200"
-      :class="props.open ? 'translate-y-0 ' : 'translate-y-[-400%]'"
-    />
-  </div>
+    <!-- Afficher un effet hamburger lorsque le menu est fermé -->
+    <div v-else class="flex h-6 w-6 flex-col justify-center">
+      <span class="h-0.5 w-full rounded-2xl bg-white mb-1.5" />
+      <span class="h-0.5 w-full rounded-2xl bg-white mb-1.5" />
+      <span class="h-0.5 w-full rounded-2xl bg-white" />
+    </div>
+  </button>
 </template>
 
 <script lang="ts" setup>
+import CrzIcon from '@/components/common/ui/CrzIcon.vue'
+
 /* TYPES */
 /**
  * @type {object} Props
- * @property {boolean} open - L'etat du menu (ouvert ou fermé)
+ * @property {boolean} open - L'état du menu (ouvert ou fermé)
  */
 type Props = {
   open: boolean

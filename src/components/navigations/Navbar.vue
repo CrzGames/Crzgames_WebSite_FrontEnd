@@ -137,15 +137,13 @@
       </div>
     </nav>
 
-
-
     <!-- Navigation qui s'affiche sur mobile / tablette (en dessous de 1024px) -->
     <div
       :class="[
         openNavigationDrawer ? 'translate-x-0' : '-translate-x-full',
         openNavigationDrawer ? 'z-50' : 'z-10'
       ]"
-      class="fixed top-0 block h-screen w-full overflow-y-auto bg-blue-900 backdrop-blur-[20px] transition-transform duration-300 ease-in-out lg:hidden"
+      class="fixed top-0 block h-screen w-[480px] overflow-y-auto bg-blue-900 backdrop-blur-[20px] transition-transform duration-300 ease-in-out lg:hidden"
     >
       <div class="sticky top-0 z-50 bg-blue-900">
         <nav
@@ -228,7 +226,6 @@
               </span>
             </NavBarItem>
 
-            <!-- Menu déroulant pour la page Account (Account Settings, Payment Orders, Support, Logout) -->
             <div
               :class="menus.accountMenu ? 'animate-fadeIn block' : 'hidden'"
               class="h-fit w-auto rounded-lg"
@@ -385,6 +382,17 @@ onMounted(async (): Promise<void> => {
 onUnmounted(() => {
   clearInterval(intervalId)
   window.removeEventListener('scroll', handleScroll)
+  // Assurer que le scroll est réactivé au démontage du composant
+  document.body.classList.remove('no-scroll')
+})
+
+// Watch pour gérer le scroll de la page lorsque le menu est ouvert/fermé
+watch(openNavigationDrawer, (newValue) => {
+  if (newValue) {
+    document.body.classList.add('no-scroll')
+  } else {
+    document.body.classList.remove('no-scroll')
+  }
 })
 </script>
 
@@ -435,5 +443,12 @@ onUnmounted(() => {
     align-items: center; /* Centrer verticalement */
     justify-content: space-between; /* Maintenir l'espacement entre les éléments */
   }
+}
+</style>
+
+<style lang="scss">
+/* Désactiver le scroll de la page lorsque le menu est ouvert */
+.no-scroll {
+  overflow: hidden;
 }
 </style>

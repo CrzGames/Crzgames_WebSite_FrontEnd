@@ -1,12 +1,16 @@
 <template>
-  <header :class="isTop ? 'relative' : 'fixed top-0 w-full md:sticky'" class="z-50">
+  <header :class="isTop ? 'relative' : 'fixed top-0 w-full lg:sticky'" class="z-50">
     <!-- Navbar -->
     <nav
-      :class="isTop ? 'sticky top-0 border-b' : 'w-full md:absolute md:top-4 md:w-auto md:rounded-lg md:border'"
+      :class="isTop ? 'sticky top-0 border-b' : 'w-full lg:absolute lg:top-4 lg:w-auto lg:rounded-lg lg:border'"
       class="inset-x-4 z-20 mx-auto my-0 box-border flex flex-row items-center justify-between gap-4 border-b border-zinc-500 bg-blue-700 p-3 backdrop-blur-[20px] transition-all duration-300 ease-in-out md:flex-col lg:h-[72px] lg:flex-row lg:gap-0"
     >
-      <!-- Menu Burger pour mobile -->
-      <MenuButton class="block md:hidden" :open="openNavigationDrawer" @update:open="openNavigationDrawer = $event" />
+      <!-- Menu Burger pour la navigation mobile / tablette (en dessous de 1024px) -->
+      <MenuButton
+        class="block lg:hidden"
+        :open="openNavigationDrawer"
+        @update:open="openNavigationDrawer = $event"
+      />
 
       <!-- Logo clickable, permet de revenir à la page d'accueil -->
       <div class="flex flex-1 items-center justify-center">
@@ -14,14 +18,10 @@
       </div>
 
       <!-- Les boutons de navigation, tout ce qui est à droite du logo -->
-      <div class="hidden w-full flex-wrap items-center justify-between gap-4 md:flex lg:justify-end">
+      <div
+        class="hidden w-full flex-wrap items-center justify-between gap-4 lg:flex lg:justify-end"
+      >
         <div class="flex items-center gap-4">
-          <!-- Boutton pour aller sur la page d'accueil -->
-          <NavBarItem to="/" @click="onClickLink">
-            <CrzIcon name="home" mode="stroke" :width="20" :height="20" color="rgba(255, 255, 255, 0.5)" />
-            <span>Home</span>
-          </NavBarItem>
-
           <!-- Boutton menu déroulant pour les jeux -->
           <div @mouseenter="openGamesMenu" @mouseleave="delayedMouseLeave('gamesMenu')" class="relative">
             <!-- Boutton pour les jeux 'Games' -->
@@ -137,21 +137,33 @@
       </div>
     </nav>
 
-
-    <!-- Navigation qui s'affiche sur mobile -->
+    <!-- Navigation qui s'affiche sur mobile / tablette (en dessous de 1024px) -->
     <div
-      :class="openNavigationDrawer ? 'translate-x-0' : '-translate-x-full'"
-      class="fixed top-0 z-10 block h-screen w-full overflow-y-auto bg-blue-900 backdrop-blur-[20px] transition-transform duration-300 ease-in-out md:hidden"
+      :class="[
+        openNavigationDrawer ? 'translate-x-0' : '-translate-x-full',
+        openNavigationDrawer ? 'z-50' : 'z-10'
+      ]"
+      class="fixed top-0 block h-screen w-full overflow-y-auto bg-blue-900 backdrop-blur-[20px] transition-transform duration-300 ease-in-out lg:hidden"
     >
-      <ul class="fixed top-28 grid w-full gap-3 px-5">
-        <!-- Boutton pour aller sur la page d'accueil -->
-        <li class="select-none transition-all duration-200 ease-in-out">
-          <NavBarItem to="/" @click="onClickLink">
-            <CrzIcon name="home" mode="stroke" :width="20" :height="20" color="rgba(255, 255, 255, 0.5)" />
-            <span>Home</span>
-          </NavBarItem>
-        </li>
+      <div class="sticky top-0 z-50 bg-blue-900">
+        <nav
+          :class="isTop ? 'sticky top-0 border-b' : 'w-full lg:absolute lg:top-4 lg:w-auto lg:rounded-lg lg:border'"
+          class="z-20 mx-auto my-0 box-border flex flex-row items-center justify-between gap-4 border-b border-zinc-500 bg-blue-700 p-3 backdrop-blur-[20px] transition-all duration-300 ease-in-out md:flex-col lg:h-[72px] lg:flex-row lg:gap-0"
+        >
+          <!-- Menu Burger pour la navigation mobile / tablette (en dessous de 1024px) -->
+          <MenuButton
+            class="block lg:hidden"
+            :open="openNavigationDrawer"
+            @update:open="openNavigationDrawer = $event"
+          />
 
+          <!-- Logo clickable, permet de revenir à la page d'accueil -->
+          <div class="flex flex-1 items-center justify-center">
+            <CrzLogo @click="onClickLink" large />
+          </div>
+        </nav>
+      </div>
+      <ul class="grid w-full gap-3">
         <li class="select-none transition-all duration-200 ease-in-out">
           <!-- Boutton menu déroulant pour les jeux -->
           <div @click="menus.gamesMenu = !menus.gamesMenu" class="relative">
@@ -403,14 +415,23 @@ onUnmounted(() => {
   background-color: red;
   color: white;
   border-radius: 50%;
-  width: 18px; /* Assurez-vous que la largeur est suffisante pour un contenu rond */
-  height: 18px; /* Hauteur égale à la largeur pour un cercle parfait */
+  width: 18px;
+  height: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
   transform: translate(50%, -50%);
   box-shadow: 0 0 6px rgba(0, 0, 0, 0.1);
   font-size: 10px;
-  padding: 0; /* Retirez le padding pour maintenir les dimensions correctes */
+  padding: 0;
+}
+
+/* Entre 768px et 1024px, ajuster le centrage vertical de l'icône burger */
+@media (min-width: 768px) and (max-width: 1023px) {
+  nav {
+    flex-direction: row; /* Garder en ligne pour éviter le décalage vertical */
+    align-items: center; /* Centrer verticalement */
+    justify-content: space-between; /* Maintenir l'espacement entre les éléments */
+  }
 }
 </style>

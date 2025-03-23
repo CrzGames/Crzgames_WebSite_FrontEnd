@@ -77,7 +77,7 @@ onMounted(async (): Promise<void> => {
 
   // Get all currency codes
   const currencyCodes: CurrencyCodeResponse = await ExchangeRatesAPIService.getAllCurrency()
-  productDiscountCurrencyOptions.value = Object.keys(currencyCodes.currency_codes)
+  productDiscountCurrencyOptions.value = Object.keys(currencyCodes.symbols)
 })
 
 /* METHOD */

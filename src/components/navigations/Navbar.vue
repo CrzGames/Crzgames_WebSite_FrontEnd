@@ -1,18 +1,30 @@
 <template>
   <header :class="isTop ? 'relative' : 'fixed top-0 w-full md:sticky'" class="z-50">
+    <!-- Navbar -->
     <nav
       :class="isTop ? 'sticky top-0 border-b' : 'w-full md:absolute md:top-4 md:w-auto md:rounded-lg md:border'"
       class="inset-x-4 z-20 mx-auto my-0 box-border flex flex-row items-center justify-between gap-4 border-b border-zinc-500 bg-blue-700 p-3 backdrop-blur-[20px] transition-all duration-300 ease-in-out md:flex-col lg:h-[72px] lg:flex-row lg:gap-0"
     >
+      <!-- Menu Button -->
       <MenuButton class="block md:hidden" :open="openNavigationDrawer" @update:open="openNavigationDrawer = $event" />
+
+      <!-- Logo clickable, permet de revenir à la page d'accueil -->
       <div class="flex flex-1 items-center justify-center">
         <CrzLogo @click="onClickLink" large />
       </div>
 
+      <!-- Les boutons de navigation, tout ce qui est à droite du logo -->
       <div class="hidden w-full flex-wrap items-center justify-between gap-4 md:flex lg:justify-end">
         <div class="flex items-center gap-4">
-          <!--    GAMES MENU      -->
+          <!-- Boutton pour aller sur la page d'accueil -->
+          <NavBarItem to="/" @click="onClickLink">
+            <CrzIcon name="home" mode="stroke" :width="20" :height="20" color="rgba(255, 255, 255, 0.5)" />
+            <span>Home</span>
+          </NavBarItem>
+
+          <!-- Boutton menu déroulant pour les jeux -->
           <div @mouseenter="openGamesMenu" @mouseleave="delayedMouseLeave('gamesMenu')" class="relative">
+            <!-- Boutton pour les jeux 'Games' -->
             <NavBarItem>
               <span class="flex items-center gap-x-2">
                 <span>Games</span>
@@ -20,6 +32,7 @@
               </span>
             </NavBarItem>
 
+            <!-- Menu déroulant pour les jeux -->
             <div
               :class="menus.gamesMenu ? 'animate-fadeIn block' : 'hidden'"
               class="absolute left-[0px] top-[58px] h-fit w-auto min-w-[320px] rounded-lg bg-gray-700 lg:left-[-100px]"
@@ -34,17 +47,25 @@
               </div>
             </div>
           </div>
+
+          <!-- Boutton pour les news -->
           <NavBarItem to="/news" @click="onClickLink">
             <span>News</span>
           </NavBarItem>
+
+          <!-- Boutton pour le shop -->
           <NavBarItem v-if="userIsConnected" to="/shop" @click="onClickLink">
             <span>Shop</span>
           </NavBarItem>
+
+          <!-- Boutton pour le dashboard -->
           <NavBarItem v-if="userIsConnected && user?.isSupport" to="/dashboard" @click="onClickLink">
             <span>Dashboard</span>
           </NavBarItem>
-          <!--  ACCOUNT MENU        -->
+
+          <!-- Boutton menu déroulant pour la page account settings, payment orders, support, logout etc. -->
           <div @mouseenter="openAccountMenu" @mouseleave="delayedMouseLeave('accountMenu')" class="relative">
+            <!-- Boutton pour la page Account si non connecté, sinon affiche le nom de l'utilisateur avec l'icône user -->
             <NavBarItem>
               <CrzIcon name="user" mode="stroke" :width="20" :height="20" color="rgba(255, 255, 255, 0.5)" />
               <span class="flex items-center gap-x-2">
@@ -55,24 +76,32 @@
               </span>
             </NavBarItem>
 
+            <!-- Menu déroulant pour la page Account (Account Settings, Payment Orders, Support, Logout) -->
             <div
               :class="menus.accountMenu ? 'animate-fadeIn block' : 'hidden'"
               class="absolute left-[-100px] top-[60px] h-fit w-auto min-w-[320px] rounded-lg bg-gray-700"
               id="menu-account"
             >
               <div class="p-3 text-base font-medium">
+                <!-- Si l'utilisateur n'est pas connecté, affiche les boutons Login -->
                 <NavBarItem v-if="!userIsConnected" to="/login" @click="onClickLink">
                   <CrzIcon name="log-in" mode="stroke" :width="20" :height="20" />
                   Login
                 </NavBarItem>
+
+                <!-- Si l'utilisateur est connecté, affiche les boutons Account Settings -->
                 <NavBarItem v-if="userIsConnected" to="/account" @click="onClickLink">
                   <CrzIcon name="settings" mode="stroke" :width="20" :height="20" />
                   Account Settings
                 </NavBarItem>
+
+                <!-- Si l'utilisateur est connecté, affiche les boutons Payment Orders -->
                 <NavBarItem v-if="userIsConnected" to="/payment-orders" @click="onClickLink">
                   <CrzIcon name="cart" mode="fill" :width="20" :height="20" />
                   Payment Orders
                 </NavBarItem>
+
+                <!-- Si l'utilisateur est connecté, affiche le boutons Support -->
                 <NavBarItem v-if="userIsConnected && !user.isSupport" to="/support" @click="onClickLink">
                   <div class="relative-badge">
                     <CrzIcon name="mail" mode="fill" :width="20" :height="20" />
@@ -81,10 +110,14 @@
                   </div>
                   Support
                 </NavBarItem>
+
+                <!-- Si l'utilisateur n'est pas connecté, affiche les boutons Signup -->
                 <NavBarItem v-if="!userIsConnected" to="/signup" @click="onClickLink">
                   <CrzIcon name="log-in" mode="stroke" :width="20" :height="20" />
                   Signup
                 </NavBarItem>
+
+                <!-- Si l'utilisateur est connecté, affiche les boutons Logout -->
                 <NavBarItem v-if="userIsConnected" to="/logout" @click="onClickLink">
                   <CrzIcon name="log-out" mode="stroke" :width="20" :height="20" />
                   Log Out
@@ -94,6 +127,7 @@
           </div>
         </div>
 
+        <!-- Boutton pour aller sur la page de téléchargement du launcher -->
         <CrzButton size="md" to="/download-launcher" @click="onClickLink">
           <span class="flex items-center gap-2">
             <CrzIcon name="download" mode="stroke" :width="20" :height="20" />
@@ -103,17 +137,26 @@
       </div>
     </nav>
 
-    <!--  MOBILE NAVIGATION DRAWER  -->
+
+    <!-- Navigation qui s'affiche sur mobile -->
     <div
       :class="openNavigationDrawer ? 'translate-x-0' : '-translate-x-full'"
       class="fixed top-0 z-10 block h-screen w-full overflow-y-auto bg-blue-900 backdrop-blur-[20px] transition-transform duration-300 ease-in-out md:hidden"
     >
       <ul class="fixed top-28 grid w-full gap-3 px-5">
         <li class="select-none transition-all duration-200 ease-in-out">
-          <!--    GAMES MENU      -->
+          <!-- Boutton pour aller sur la page d'accueil -->
+          <li class="select-none transition-all duration-200 ease-in-out">
+            <NavBarItem to="/" @click="onClickLink">
+              <CrzIcon name="home" mode="stroke" :width="20" :height="20" color="rgba(255, 255, 255, 0.5)" />
+              <span>Home</span>
+            </NavBarItem>
+          </li>
+
+          <!-- Boutton menu déroulant pour les jeux -->
           <div @click="menus.gamesMenu = !menus.gamesMenu" class="relative">
             <NavBarItem class="mb-2">
-              <span class="flex items-center gap-x-2">
+              <span class="flex items-center gap-x-2 mb-5">
                 <span>Games</span>
                 <CrzIcon name="chevron-down" mode="stroke" :width="18" :height="18" color="rgba(255, 255, 255, 0.5)" />
               </span>
@@ -134,27 +177,32 @@
             </div>
           </div>
         </li>
+        <!-- End de la liste des jeux -->
 
+        <!-- Boutton pour aller sur la page des news -->
         <li class="select-none transition-all duration-200 ease-in-out">
           <NavBarItem to="/news" @click="onClickLink">
             <span>News</span>
           </NavBarItem>
         </li>
 
+        <!-- Boutton pour aller sur la page du shop -->
         <li class="select-none transition-all duration-200 ease-in-out">
           <NavBarItem v-if="userIsConnected" to="/shop" @click="onClickLink">
             <span>Shop</span>
           </NavBarItem>
         </li>
 
+        <!-- Boutton pour aller sur la page du dashboard -->
         <li class="select-none transition-all duration-200 ease-in-out">
           <NavBarItem v-if="userIsConnected && user?.isSupport" to="/dashboard" @click="onClickLink">
             <span>Dashboard</span>
           </NavBarItem>
         </li>
 
+        <!-- Boutton menu déroulant pour la page account settings, payment orders, support, logout etc. -->
         <li class="select-none transition-all duration-200 ease-in-out">
-          <!--  ACCOUNT MENU        -->
+          <!-- Boutton pour la page Account si non connecté, sinon affiche le nom de l'utilisateur avec l'icône user -->
           <div @click="menus.accountMenu = !menus.accountMenu" class="relative">
             <NavBarItem class="mb-2">
               <CrzIcon name="user" mode="stroke" :width="20" :height="20" color="rgba(255, 255, 255, 0.5)" />
@@ -166,25 +214,33 @@
               </span>
             </NavBarItem>
 
+            <!-- Menu déroulant pour la page Account (Account Settings, Payment Orders, Support, Logout) -->
             <div
               :class="menus.accountMenu ? 'animate-fadeIn block' : 'hidden'"
               class="h-fit w-auto rounded-lg"
               id="menu-account"
             >
               <div class="grid gap-2 text-base font-medium">
+                <!-- Si l'utilisateur n'est pas connecté, affiche les boutons Login -->
                 <NavBarItem v-if="!userIsConnected" to="/login" @click="onClickLink">
                   <CrzIcon name="log-in" mode="stroke" :width="20" :height="20" />
                   Log In
                 </NavBarItem>
+
+                <!-- Si l'utilisateur est connecté, affiche les boutons Account Settings -->
                 <NavBarItem v-if="userIsConnected" to="/account" @click="onClickLink">
                   <CrzIcon name="settings" mode="stroke" :width="20" :height="20" />
                   Account Settings
                 </NavBarItem>
+
+                <!-- Si l'utilisateur est connecté, affiche les boutons Payment Orders -->
                 <NavBarItem v-if="userIsConnected" to="/payment-orders" @click="onClickLink">
                   <CrzIcon name="cart" mode="fill" :width="20" :height="20" />
                   Payment Orders
                 </NavBarItem>
-                <NavBarItem v-if="userIsConnected" to="/support" @click="onClickLink">
+
+                <!-- Si l'utilisateur est connecté, affiche le boutons Support -->
+                <NavBarItem v-if="userIsConnected && !user.isSupport" to="/support" @click="onClickLink">
                   <div class="relative-badge">
                     <CrzIcon name="mail" mode="fill" :width="20" :height="20" />
                     <!-- Pastille de notification -->
@@ -192,10 +248,14 @@
                   </div>
                   Support
                 </NavBarItem>
+
+                <!-- Si l'utilisateur n'est pas connecté, affiche les boutons Signup -->
                 <NavBarItem v-if="!userIsConnected" to="/signup" @click="onClickLink">
                   <CrzIcon name="log-in" mode="stroke" :width="20" :height="20" />
                   Signup
                 </NavBarItem>
+
+                <!-- Si l'utilisateur est connecté, affiche les boutons Logout -->
                 <NavBarItem v-if="userIsConnected" to="/logout" @click="onClickLink">
                   <CrzIcon name="log-out" mode="stroke" :width="20" :height="20" />
                   Log Out
@@ -205,6 +265,7 @@
           </div>
         </li>
 
+        <!-- Boutton pour aller sur la page de téléchargement du launcher -->
         <li class="mt-6 select-none transition-all duration-200 ease-in-out">
           <CrzButton size="md" to="/download-launcher" @click="onClickLink">
             <span class="flex items-center gap-2">
@@ -217,6 +278,7 @@
     </div>
   </header>
 </template>
+
 <script lang="ts" setup>
 import CrzLogo from '@/components/common/ui/CrzLogo.vue'
 import CrzButton from '@/components/common/core/CrzButton.vue'
@@ -231,7 +293,7 @@ import UserModel from '@/core/models/UserModel'
 import TicketService from '@/core/services/TicketService'
 
 /* STORE */
-const gameStore = useGameStore()
+const gameStore: any = useGameStore()
 
 /*REACTIVE*/
 const menus = reactive<Record<string, boolean>>({

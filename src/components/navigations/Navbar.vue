@@ -38,7 +38,7 @@
               class="absolute left-0 top-[58px] h-fit w-auto rounded-lg bg-gray-700"
               id="menu-games"
             >
-              <div class="p-3 text-base font-medium">
+              <div class="p-3 text-base font-medium max-h-[400px] overflow-y-auto">
                 <template v-for="game in sortedGames">
                   <NavBarItem v-if="game" :key="game.id" :to="`/game/${game.title}`" @click="onClickLink">
                     {{ game.title }}

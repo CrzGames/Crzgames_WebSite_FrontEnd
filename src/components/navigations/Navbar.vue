@@ -137,6 +137,8 @@
       </div>
     </nav>
 
+
+
     <!-- Navigation qui s'affiche sur mobile / tablette (en dessous de 1024px) -->
     <div
       :class="[
@@ -163,12 +165,13 @@
           </div>
         </nav>
       </div>
+
       <ul class="grid w-full gap-3">
         <li class="select-none transition-all duration-200 ease-in-out">
           <!-- Boutton menu déroulant pour les jeux -->
           <div @click="menus.gamesMenu = !menus.gamesMenu" class="relative">
-            <NavBarItem class="mb-2">
-              <span class="flex items-center gap-x-2 mb-5">
+            <NavBarItem>
+              <span class="flex items-center gap-x-2">
                 <span>Games</span>
                 <CrzIcon name="chevron-down" mode="stroke" :width="18" :height="18" color="rgba(255, 255, 255, 0.5)" />
               </span>
@@ -278,7 +281,7 @@
         </li>
 
         <!-- Boutton pour aller sur la page de téléchargement du launcher -->
-        <li class="mt-6 select-none transition-all duration-200 ease-in-out">
+        <li class="ml-3 select-none transition-all duration-200 ease-in-out w-fit">
           <CrzButton size="md" to="/download-launcher" @click="onClickLink">
             <span class="flex items-center gap-2">
               <CrzIcon name="download" mode="stroke" :width="20" :height="20" />

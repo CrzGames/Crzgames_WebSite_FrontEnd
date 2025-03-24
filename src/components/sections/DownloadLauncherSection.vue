@@ -1,12 +1,5 @@
 <template>
   <section class="z-5 relative mt-28 flex flex-col items-start bg-gray-900 px-3 py-40 text-white sm:px-7 xl:px-28">
-    <div class="absolute left-0 top-0 h-full w-full">
-      <img
-        class="h-full w-full object-cover opacity-10"
-        src="/images/bg-texture-blue.jpeg"
-        alt="blue texture background"
-      />
-    </div>
     <div class="relative z-10 grid items-center gap-16 md:grid-cols-2 md:gap-8">
       <img src="/images/launcher-home2.png" alt="launcher home view" />
       <div class="grid w-full justify-center gap-6">

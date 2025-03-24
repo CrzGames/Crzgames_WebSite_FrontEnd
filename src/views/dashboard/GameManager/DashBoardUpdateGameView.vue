@@ -68,7 +68,7 @@
 import { useGameStore } from '@/stores/game.store'
 import { computed, onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouteLocationNormalizedLoaded, Router, useRoute, useRouter } from 'vue-router'
 import VideoBackground from '@/components/video/VideoBackground.vue'
 import GameBinariesTable from '@/components/tables/GameBinariesTable.vue'
 import GameForm from '@/components/forms/GameForm.vue'
@@ -93,24 +93,24 @@ setMeta({
 })
 
 /* STORE */
-const gameStore = useGameStore()
-const bucketStore = useBucketStore()
-const gamePlatformStore = useGamePlatformStore()
+const gameStore: any = useGameStore()
+const bucketStore: any = useBucketStore()
+const gamePlatformStore: any = useGamePlatformStore()
 
-/* HOOKS */
-const route = useRoute()
-const router = useRouter()
+/* ROUTER - ROUTE */
+const route: RouteLocationNormalizedLoaded = useRoute()
+const router: Router = useRouter()
 
 /* REFS */
-const loading = ref(true)
+const loading: Ref<boolean> = ref(true)
 const editingGame: Ref<iUpdateGameCommand | null> = ref(null)
 const game: Ref<GameModel | null> = ref(null)
-const formButtonLoad = ref(false)
+const formButtonLoad: Ref<boolean> = ref(false)
 const buckets: Ref<BucketModel[]> = ref([])
 const gamePlatforms: Ref<GamePlatformModel[]> = ref([])
-const showDeleteModal = ref(false)
+const showDeleteModal: Ref<boolean> = ref(false)
 
-/* COMPUTED */
+/* COMPUTED REFS */
 const pictureFileUrl = computed(() => {
   const picturePathFilename = editingGame.value?.picturePathFilename ?? ''
   const pictureBucketName = editingGame.value?.pictureBucketName ?? ''
@@ -129,8 +129,8 @@ const logoFileUrl = computed(() => {
   return getS3FileUrl(logoPathFilename, logoBucketName)
 })
 
-/* LIFECYCLE */
-onMounted(async () => {
+/* HOOKS */
+onMounted(async (): Promise<void> => {
   loading.value = true
   if (route.params.id) {
     await refreshGame(Number(route.params.id))
@@ -143,11 +143,11 @@ onMounted(async () => {
 })
 
 /* METHODS */
-const openDeleteConfirmDeleteModal = () => {
+const openDeleteConfirmDeleteModal: () => void = (): void => {
   showDeleteModal.value = true
 }
 
-const deleteGame = async () => {
+const deleteGame: () => Promise<void> = async (): Promise<void> => {
   const _game = game.value
   if (_game) {
     try {
@@ -159,14 +159,14 @@ const deleteGame = async () => {
     showDeleteModal.value = false
   }
 }
-const refreshGame = async (gameId: number) => {
+const refreshGame: (gameId: number) => Promise<void> = async (gameId: number): Promise<void> => {
   const gameById = await gameStore.getGameById(gameId)
   if (gameById) {
     editingGame.value = gameStore.convertToUpdateGameCommand(gameById)
     game.value = gameById
   }
 }
-const onUpdateGameData = (updatedGameData: iGameCommand) => {
+const onUpdateGameData: (updatedGameData: iGameCommand) => void = (updatedGameData: iGameCommand): void => {
   const _editingGame = editingGame.value
   if (_editingGame) {
     editingGame.value = {
@@ -178,7 +178,7 @@ const onUpdateGameData = (updatedGameData: iGameCommand) => {
     }
   }
 }
-const updateGame = async () => {
+const updateGame: () => Promise<void> = async (): Promise<void> => {
   formButtonLoad.value = true
   const _game = editingGame.value
   try {

@@ -1,5 +1,5 @@
 # Set version LTS
-FROM node:22.14.0
+FROM node:23.10.0
 
 WORKDIR /app
 

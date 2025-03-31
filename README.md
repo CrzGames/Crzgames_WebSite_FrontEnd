@@ -10,7 +10,7 @@
 - CI / CD (Github actions)
 - Docker / Docker Compose (Develop)
 - Kubernetes (Staging / Prod)
-- API External : https://api.exchangeratesapi.io / proxycheck.io
+- API External : https://exchangeratesapi.io/ / proxycheck.io
 
 <br /><br /><br /><br />
 

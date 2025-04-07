@@ -86,12 +86,36 @@ import CrzIcon from '@/components/common/ui/CrzIcon.vue'
 import CrzButton from '@/components/common/core/CrzButton.vue'
 
 /* REFS */
+/**
+ * Requête de recherche pour filtrer les produits par rapport à l'input de recherche
+ * et pour filtrer les produits par rapport à la catégorie et au jeu sélectionné
+ * @type {Ref<string>}
+ */
 const searchQuery: Ref<string> = ref('')
+
+/**
+ * Catégorie de produit sélectionnée pour le filtre
+ * @type {Ref<string>}
+ */
 const filterCategory: Ref<string> = ref('')
+
+/**
+ * Jeu sélectionné pour le filtre
+ * @type {Ref<string>}
+ */
 const selectedGame: Ref<string> = ref('')
+
+/***
+ * Liste des produits récupérés depuis le service
+ * @type {Ref<ProductModel[]>}
+ */
 const products: Ref<ProductModel[]> = ref([])
 
-/* COMPUTED */
+/* COMPUTED REFS */
+/**
+ * Filtre les produits en fonction de la requête de recherche, de la catégorie et du jeu sélectionné
+ * @returns {ComputedRef<ProductModel[]>}
+ */
 const filteredProducts: ComputedRef<ProductModel[]> = computed(() => {
   return products.value.filter((product: ProductModel): boolean | undefined => {
     const matchesSearchQuery: boolean | undefined =
@@ -108,7 +132,10 @@ const filteredProducts: ComputedRef<ProductModel[]> = computed(() => {
   })
 })
 
-// Récupère une liste unique de jeux pour le filtre de sélection
+/**
+ * Récupère une liste unique de jeux pour le filtre de sélection
+ * @returns {ComputedRef<GameModel[]>}
+ */
 const uniqueGames: ComputedRef<GameModel[]> = computed(() => {
   const games: Map<number, GameModel> = new Map()
 
@@ -121,13 +148,12 @@ const uniqueGames: ComputedRef<GameModel[]> = computed(() => {
   return Array.from(games.values())
 })
 
+/* HOOKS */
 /**
  * On mounted
- * Récupérer les produits
  * @returns Promise<void>
  */
 onMounted(async (): Promise<void> => {
-  // Récupérer les produits
   products.value = await ProductService.getAllProducts()
 })
 </script>

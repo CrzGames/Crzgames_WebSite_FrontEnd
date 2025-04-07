@@ -1,8 +1,11 @@
 <template>
   <div class="mx-auto max-w-4xl p-5">
+    <!-- Titre de la page -->
     <h2 class="mb-6 text-center text-2xl font-bold">Create New Product Game Server</h2>
 
+    <!-- Formulaire de création d'un produit de serveur de jeu -->
     <form @submit.prevent="handleSubmit">
+      <!-- Label + Champ de saisie pour choisir le produit -->
       <label class="mb-4">
         <span class="text-white">Select Product *</span>
         <select
@@ -18,6 +21,7 @@
 
       <div class="mt-4"></div>
 
+      <!-- Label + Champ de saisie pour choisir le serveur de jeu -->
       <label class="mb-4">
         <span class="text-white">Select Game Server *</span>
         <select
@@ -31,6 +35,7 @@
         </select>
       </label>
 
+      <!-- Bouton de soumission du formulaire -->
       <CrzButton type="submit" class="mt-4">
         <CrzIcon :width="20" :height="20" mode="stroke" name="plus" />
         <span class="ml-2 text-center">Create a Product Game Server</span>
@@ -52,14 +57,32 @@ import GameServerModel from '@/core/models/GameServerModel'
 import { GameServerService } from '@/core/services/GameServerService'
 
 /* REFS */
+/**
+ * Permet de stocker les données d'un produit de serveur de jeu
+ * @type {Ref<ProductGameServerCommand>}
+ */
 const productGameServerData: Ref<ProductGameServerCommand> = ref({
   products_id: 0,
   game_servers_id: 0,
 })
+
+/**
+ * Permet de stocker les données de tous les produits
+ * @type {Ref<ProductGameServerCommand>}
+ */
 const products: Ref<ProductModel[]> = ref([])
+
+/**
+ * Permet de stocker les données de tous les serveurs de jeu
+ * @type {Ref<ProductGameServerCommand>}
+ */
 const gameServers: Ref<GameServerModel[]> = ref([])
 
 /* HOOK */
+/**
+ * hook Onmounted
+ * @returns {Promise<void>}
+ */
 onMounted(async (): Promise<void> => {
   // Get all products
   products.value = await ProductService.getAllProducts()
@@ -69,6 +92,10 @@ onMounted(async (): Promise<void> => {
 })
 
 /* METHOD */
+/**
+ * Fonction pour gérer la soumission du formulaire de création d'un produit de serveur de jeu
+ * @returns {Promise<void>}
+ */
 const handleSubmit: () => Promise<void> = async (): Promise<void> => {
   try {
     await ProductGameServerService.createProductGameServer(productGameServerData.value)
@@ -77,10 +104,5 @@ const handleSubmit: () => Promise<void> = async (): Promise<void> => {
     console.error('Error creating product game server', error)
     notify.error('Error creating product game server')
   }
-}
-
-const onSelectProduct: (event: Event) => void = (event: Event): void => {
-  const target = event.target as HTMLSelectElement
-  productGameServerData.value.products_id = parseInt(target.value)
 }
 </script>

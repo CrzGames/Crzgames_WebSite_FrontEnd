@@ -1,8 +1,11 @@
 <template>
   <div class="mx-auto max-w-4xl p-5">
+    <!-- Titre de la page -->
     <h2 class="mb-6 text-center text-2xl font-bold">Create New Product Discount</h2>
 
+    <!-- Formulaire de création d'un produit de réduction -->
     <form @submit.prevent="handleSubmit">
+      <!-- Label + Champ de saisie pour choisir le produit qui sera en réduction -->
       <label class="mb-4">
         <span class="text-white">Select Product *</span>
         <select
@@ -16,8 +19,10 @@
         </select>
       </label>
 
+      <!-- Permet de faire un espace entre le select et le input -->
       <div class="mt-4"></div>
 
+      <!-- Label + Champ de saisie pour le pourcentage de réduction pour le produit -->
       <label class="mb-4">
         <span class="text-white">Select Currency *</span>
         <select
@@ -31,6 +36,7 @@
         </select>
       </label>
 
+      <!-- Input pour le pourcentage de réduction -->
       <CrzInput
         label="Discount Percent (%)"
         :value="productDiscountData.discount_percent"
@@ -41,6 +47,7 @@
         class="mb-4 mt-4"
       />
 
+      <!-- Bouton de soumission du formulaire -->
       <CrzButton type="submit" class="mt-4">
         <CrzIcon :width="20" :height="20" mode="stroke" name="plus" />
         <span class="ml-2 text-center">Create a Product Discount</span>
@@ -62,15 +69,33 @@ import ProductModel from '@/core/models/ProductModel'
 import { CurrencyCodeResponse, ExchangeRatesAPIService } from '@/core/services/ExchangeRatesAPIService'
 
 /* REFS */
+/**
+ * Sert à stocker les données d'un produit de réduction en course de création
+ * @type {Ref<ProductDiscountCommand>}
+ */
 const productDiscountData: Ref<ProductDiscountCommand> = ref({
   products_id: 0,
   currency: '',
   discount_percent: 0,
 })
+
+/**
+ * Sert à stocker les données de tous les produits disponibles dans la base de données
+ * @type {Ref<ProductModel[]>}
+ */
 const products: Ref<ProductModel[]> = ref([])
+
+/**
+ * Sert à stocker les données de toutes les devises disponibles dans la base de données
+ * @type {Ref<string[]>}
+ */
 const productDiscountCurrencyOptions: Ref<string[]> = ref([])
 
 /* HOOK */
+/**
+ * hook onMounted qui s'exécute lorsque le composant est monté
+ * @returns {Promise<void>}
+ */
 onMounted(async (): Promise<void> => {
   // Get all products
   products.value = await ProductService.getAllProducts()
@@ -81,6 +106,10 @@ onMounted(async (): Promise<void> => {
 })
 
 /* METHOD */
+/**
+ * Fonction pour gérer la soumission du formulaire de création d'un produit de réduction
+ * @returns {Promise<void>}
+ */
 const handleSubmit: () => Promise<void> = async (): Promise<void> => {
   try {
     await ProductDiscountService.createProductDiscount(productDiscountData.value)
@@ -91,6 +120,11 @@ const handleSubmit: () => Promise<void> = async (): Promise<void> => {
   }
 }
 
+/**
+ * Fonction pour mettre à jour le produit lors de la saisie
+ * @param {number} value - La valeur de la réduction pour le produit
+ * @returns {void}
+ */
 const updateProductDiscountPercent: (value: number) => void = (value: number): void => {
   productDiscountData.value.discount_percent = value
 }

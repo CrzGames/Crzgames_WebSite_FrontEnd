@@ -1,18 +1,18 @@
 <template>
-  <!-- HEADER TICKET INFOS -->
+  <!-- Component pour l'en-tête des informations du ticket -->
   <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-    <!-- Grid -->
+    <!-- Numéro du ticket -->
     <div class="mb-5 flex items-center justify-between border-b border-gray-700 pb-5">
       <div>
         <h2 class="text-2xl font-semibold text-gray-200">Ticket #{{ props.ticket?.id }}</h2>
       </div>
     </div>
-    <!-- End Grid -->
 
-    <!-- Grid -->
+    <!-- Informations sur le ticket -->
     <div class="grid gap-3 border-b border-gray-700 pb-5 md:grid-cols-2">
       <div>
         <div class="grid space-y-3">
+          <!-- Informations sur le créateur du ticket -->
           <dl class="grid gap-x-3 text-sm sm:flex">
             <dt class="min-w-[150px] max-w-[200px] text-zinc-300">Created by:</dt>
             <dd>
@@ -22,11 +22,13 @@
             </dd>
           </dl>
 
+          <!-- Informations sur le sujet du ticket -->
           <dl class="grid gap-x-3 text-sm sm:flex">
             <dt class="min-w-[150px] max-w-[200px] text-zinc-300">Subject:</dt>
             <dd class="font-medium text-gray-200">{{ props.ticket?.subject }}</dd>
           </dl>
 
+          <!-- Informations sur la catégorie du ticket -->
           <dl class="grid gap-x-3 text-sm sm:flex">
             <dt class="min-w-[150px] max-w-[200px] text-zinc-300">Category:</dt>
             <dd class="font-medium text-gray-200">
@@ -38,6 +40,7 @@
 
       <div>
         <div class="grid space-y-3">
+          <!-- Informations sur le statut du ticket -->
           <dl class="grid gap-x-3 text-sm sm:flex">
             <dt class="min-w-[150px] max-w-[200px] text-zinc-300">Status:</dt>
             <dd class="grid gap-1 font-medium text-gray-200">
@@ -46,6 +49,7 @@
             </dd>
           </dl>
 
+          <!-- Informations sur la priorité du ticket (ouvert, fermé, etc.) -->
           <dl v-if="useAuthStore().user?.isSupport" class="grid gap-x-3 text-sm sm:flex">
             <dt class="min-w-[150px] max-w-[200px] text-zinc-300">Change ticket status:</dt>
             <dd class="grid gap-1 font-medium text-gray-200">
@@ -55,15 +59,14 @@
             </dd>
           </dl>
 
+          <!-- Informations sur la date de création du ticket -->
           <dl class="grid gap-x-3 text-sm sm:flex">
             <dt class="min-w-[150px] max-w-[200px] text-zinc-300">Creation Date:</dt>
             <dd class="font-medium text-gray-200">{{ dateToStr(props.ticket?.created_at) }}</dd>
           </dl>
         </div>
       </div>
-      <!-- Col -->
     </div>
-    <!-- End Grid -->
   </div>
 </template>
 

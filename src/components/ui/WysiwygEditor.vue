@@ -13,11 +13,21 @@
 
 <script lang="ts" setup>
 import { onMounted, ref, watch } from 'vue'
+import type { Ref } from 'vue'
 import QuillEditor from 'quill'
 import DOMPurify from 'dompurify'
 
+/* TYPES */
+/**
+ * @type {object} Props
+ * @property {string} value - Le contenu HTML de l'éditeur
+ */
+type Props = {
+  value: string
+}
+
 /* PROPS */
-const props = defineProps({
+const props: Props = defineProps({
   value: {
     type: String,
     default: '',
@@ -25,15 +35,38 @@ const props = defineProps({
 })
 
 /* REFS */
-const editor = ref(null as QuillEditor | null)
-const editorRef = ref(null as HTMLDivElement | null)
-const focused = ref(false)
+/**
+ * editor - Référence à l'éditeur Quill
+ * @type {Ref<QuillEditor | null>}
+ */
+const editor: Ref<QuillEditor | null> = ref(null)
+
+/**
+ * editorRef - Référence à l'élément DOM de l'éditeur
+ * @type {Ref<HTMLDivElement | null>}
+ */
+const editorRef: Ref<HTMLDivElement | null> = ref(null)
+
+/**
+ * focused - Indique si l'éditeur est en cours de saisie
+ * @type {Ref<boolean>}
+ */
+const focused: Ref<boolean> = ref(false)
 
 /* EMIT */
-const emit = defineEmits(['input'])
+/**
+ * emit - Fonction pour émettre des événements
+ * @param {string} event - Le nom de l'événement à émettre
+ * @param {...any} args - Les arguments à passer à l'événement
+ */
+const emit: (event: "input", ...args: any[]) => void = defineEmits(['input'])
 
-/* LIFECYCLE */
-onMounted(() => {
+/* HOOKS */
+/**
+ * hook onMounted - S'exécute lorsque le composant est monté
+ * @returns {void}
+ */
+onMounted((): void => {
   if (editorRef.value instanceof HTMLElement) {
     editor.value = new QuillEditor(editorRef.value, {
       theme: 'snow',
@@ -59,10 +92,12 @@ onMounted(() => {
     editor.value?.on('selection-change', function (range) {
       focused.value = !!range
     })
+
     // Event keyup
     editor.value?.on('text-change', () => {
       emit('input', editor.value?.root.innerHTML || '')
     })
+
     // Set content
     if (props.value) {
       setContent(props.value)
@@ -71,7 +106,7 @@ onMounted(() => {
 })
 
 /* METHODS */
-const setContent = (htmlDescription: string) => {
+const setContent: (htmlDescription: string) => void = (htmlDescription: string) => {
   if (editor.value && htmlDescription !== editor.value?.root?.innerHTML) {
     editor.value.root.innerHTML = DOMPurify.sanitize(htmlDescription, {
       USE_PROFILES: { html: true },

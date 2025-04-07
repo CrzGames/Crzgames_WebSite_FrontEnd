@@ -1,6 +1,8 @@
 <template>
   <li class="flex max-w-2xl justify-start gap-x-2 sm:gap-x-4">
+    <!-- Si le message provient du support, on affiche une photo de support -->
     <CrzAvatar :photo="isSupport ? supportPhoto : undefined" :name="user.username" />
+    
     <div class="grow space-y-3">
       <!-- Card -->
       <div
@@ -8,6 +10,7 @@
         :class="isSupport ? 'bg-slate-900' : 'bg-blue-600'"
       >
         <h4 class="flex flex-wrap items-center justify-between gap-2">
+          <!-- Nom de l'utilisateur -->
           <span class="text-sm font-bold">
             {{
               isSupport
@@ -17,8 +20,12 @@
                   : props.user.username
             }}
           </span>
+
+          <!-- Date du message -->
           <span class="text-sm text-zinc-300">{{ dateToStr(props.date) }}</span>
         </h4>
+
+        <!-- Message -->
         <p class="text-sm">
           {{ props.message }}
         </p>
@@ -34,8 +41,29 @@ import CrzAvatar from '@/components/common/ui/CrzAvatar.vue'
 import { dateToStr } from '@/core/utils/dateUtils'
 import { useAuthStore } from '@/stores/auth.store'
 
+/* DATA */
+const supportPhoto: string = '/favicon.ico'
+
+/* STORE */
+const authStore: any = useAuthStore()
+
+/* TYPES */
+/**
+ * @type {object} Props
+ * @property {string} message - Le message à afficher dans la bulle de chat
+ * @property {string} date - La date du message
+ * @property {UserModel} user - L'utilisateur qui a envoyé le message
+ * @property {boolean} [isSupport=false] - Indique si le message provient du support
+ */
+type Props = {
+  message: string
+  date: string
+  user: UserModel
+  isSupport?: boolean
+}
+
 /* PROPS */
-const props = defineProps({
+const props: Props = defineProps({
   message: {
     type: String,
     required: true,
@@ -53,10 +81,6 @@ const props = defineProps({
     default: false,
   },
 })
-const supportPhoto = '/favicon.ico'
-
-/* STORE */
-const authStore = useAuthStore()
 </script>
 
 <style lang="scss" scoped>

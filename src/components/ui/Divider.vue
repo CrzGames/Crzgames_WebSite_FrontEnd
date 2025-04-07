@@ -1,4 +1,5 @@
 <template>
+  <!-- Cette div est un séparateur qui affiche une ligne horizontale avec du texte au milieu -->
   <div class="separator flex w-full items-center" :class="{ empty: !text }">
     {{ props.text }}
   </div>

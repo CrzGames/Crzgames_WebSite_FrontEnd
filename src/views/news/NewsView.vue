@@ -23,7 +23,7 @@ setMeta({
   title: 'Games news and update',
 })
 
-/*STORE*/
+/* STORE */
 const gameStore: any = useGameStore()
 
 /* HOOKS */

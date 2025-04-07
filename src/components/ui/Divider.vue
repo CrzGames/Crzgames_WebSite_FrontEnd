@@ -6,8 +6,18 @@
 </template>
 
 <script lang="ts" setup>
-/*PROPS*/
-const props = defineProps({
+/* TYPES */
+/**
+ * Props du composant Divider
+ * @type {object} Props
+ * @property {string | null} text - Le texte à afficher au milieu du séparateur
+ */
+type Props = {
+  text: string | null
+}
+
+/* PROPS */
+const props: Props = defineProps({
   text: { type: String, default: null },
 })
 </script>

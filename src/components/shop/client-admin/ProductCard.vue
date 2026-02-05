@@ -113,7 +113,7 @@
 
 <script lang="ts" setup>
 import type { ComputedRef, PropType, Ref } from 'vue'
-import { computed, defineProps, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import ProductModel from '@/core/models/ProductModel'
 import CrzIcon from '@/components/common/ui/CrzIcon.vue'
 import CrzButton from '@/components/common/core/CrzButton.vue'

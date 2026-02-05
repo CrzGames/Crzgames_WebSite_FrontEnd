@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps, ref, watchEffect } from 'vue'
+import { ref, watchEffect } from 'vue'
 import type { Ref } from 'vue'
 
 const props = defineProps({

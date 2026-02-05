@@ -1,6 +1,7 @@
+/* Modules (toujours tout en haut) */
+@use './modules/notyf';
+
+/* Ensuite seulement les règles CSS */
 html {
   color-scheme: dark;
 }
-
-/*Modules*/
-@import 'modules/notyf';

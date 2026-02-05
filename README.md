@@ -1,4 +1,9 @@
 # Crzgames - Website / Front-end
+## TODO / WARNING
+- TailwindCSS v3.x marche très bien mais dès qu'ont passe a la v4.x c'est catastrophique, danger si upgrade.
+
+<br /><br /><br /><br />
+
 
 ## <span style="color: green;">Tech Stack 🛠</span>
 

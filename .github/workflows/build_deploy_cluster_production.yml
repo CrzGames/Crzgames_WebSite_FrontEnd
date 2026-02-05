@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Get latest release tag
         id: previoustag
@@ -49,4 +49,9 @@ jobs:
           KUBE_CONFIG: ${{ secrets.KUBECONFIG }}
         with:
           args: |
-            apply -f k8s/production/namespace.yaml -f k8s/production/certificate.yaml -f k8s/production/docker-registry-secret.yaml -f k8s/production/deployment.yaml -f k8s/production/hpa.yaml -f k8s/production/ingress.yaml -f k8s/production/service.yaml
+            apply -f k8s/production/namespace.yaml
+            -f k8s/production/docker-registry-secret.yaml
+            -f k8s/production/deployment.yaml
+            -f k8s/production/hpa.yaml
+            -f k8s/production/ingress.yaml
+            -f k8s/production/service.yaml

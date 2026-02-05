@@ -46,7 +46,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, onMounted, defineEmits } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useCartStore } from '@/stores/cart.store'
 import { useAuthStore } from '@/stores/auth.store'
 import CrzButton from '@/components/common/core/CrzButton.vue'

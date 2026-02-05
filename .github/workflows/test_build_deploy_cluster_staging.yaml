@@ -11,10 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Install Node.js specific version LTS and setup cache
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 'lts/*'
           cache: 'npm'
@@ -50,7 +50,6 @@ jobs:
         with:
           args: |
             apply -f k8s/staging/namespace.yaml
-            -f k8s/staging/certificate.yaml
             -f k8s/staging/docker-registry-secret.yaml
             -f k8s/staging/deployment.yaml
             -f k8s/staging/hpa.yaml

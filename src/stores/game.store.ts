@@ -83,14 +83,22 @@ export const useGameStore = defineStore('gameStore', {
     },
 
     convertToUpdateGameCommand(game: GameModel): iUpdateGameCommand {
+      const gameWithCamelCase = game as GameModel & {
+        trailerFilesId?: number | null
+        logoFilesId?: number | null
+        pictureFilesId?: number | null
+        upcomingGame?: boolean | null
+        newGame?: boolean | null
+      }
+
       return {
         id: game.id,
         title: game.title,
-        upcomingGame: game.upcoming_game,
-        newGame: game.new_game,
-        trailerFilesId: game.trailer_files_id || -1,
-        logoFilesId: game.logo_files_id || -1,
-        pictureFileId: game.picture_files_id || -1,
+        upcomingGame: gameWithCamelCase.upcomingGame ?? game.upcoming_game,
+        newGame: gameWithCamelCase.newGame ?? game.new_game,
+        trailerFilesId: game.trailer_files_id ?? gameWithCamelCase.trailerFilesId ?? -1,
+        logoFilesId: game.logo_files_id ?? gameWithCamelCase.logoFilesId ?? -1,
+        pictureFileId: game.picture_files_id ?? gameWithCamelCase.pictureFilesId ?? -1,
         trailerPathFilename: game.trailerFile?.pathfilename || '',
         trailerBucketName: game.trailerFile?.bucket.name || '',
         picturePathFilename: game.pictureFile?.pathfilename || '',
@@ -100,10 +108,16 @@ export const useGameStore = defineStore('gameStore', {
         categoryIds: game.gameCategory.map((category) => category.id),
         platformIds: game.gamePlatform.map((platform) => platform.id),
         binaries: game.gameBinary.map((binary) => {
+          const binaryWithCamelCase = binary as typeof binary & {
+            gamePlatformsId?: number | null
+          }
+          const platformId: number =
+            binary.game_platforms_id ?? binaryWithCamelCase.gamePlatformsId ?? binary.gamePlatform?.id ?? -1
+
           return {
             pathfilename: binary.file?.pathfilename || '',
             bucketName: binary.file?.bucket.name || '',
-            platformId: binary.game_platforms_id,
+            platformId,
           }
         }),
         description: game.description,

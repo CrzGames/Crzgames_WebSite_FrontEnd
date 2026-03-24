@@ -10,11 +10,18 @@ export default class GameBinaryModel extends BaseModel {
   file: FileModel
 
   constructor(game: GameBinaryModel) {
-    super(game.created_at, game.updated_at)
+    const gameWithCamelCase = game as GameBinaryModel & {
+      createdAt?: string
+      updatedAt?: string
+      gamePlatformsId?: number
+      filesId?: number | null
+    }
+
+    super(game.created_at ?? gameWithCamelCase.createdAt ?? '', game.updated_at ?? gameWithCamelCase.updatedAt ?? '')
     this.id = game.id
-    this.game_platforms_id = game.game_platforms_id
+    this.game_platforms_id = game.game_platforms_id ?? gameWithCamelCase.gamePlatformsId ?? game.gamePlatform?.id ?? -1
     this.gamePlatform = game.gamePlatform
-    this.files_id = game.files_id
+    this.files_id = game.files_id ?? gameWithCamelCase.filesId ?? game.file?.id ?? null
     this.file = game.file
   }
 }

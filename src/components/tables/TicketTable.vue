@@ -4,23 +4,23 @@
     <div
       v-if="props.showFilters"
       style="
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      margin-top: 10px;
-      background-color: #1e293b;
-      border-radius: 8px;
-    "
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 10px;
+        background-color: #1e293b;
+        border-radius: 8px;
+      "
     >
       <div
         style="
-        background-color: #0f172a;
-        padding: 10px;
-        border-radius: 8px;
-        display: inline-flex;
-        gap: 20px;
-        align-items: center;
-      "
+          background-color: #0f172a;
+          padding: 10px;
+          border-radius: 8px;
+          display: inline-flex;
+          gap: 20px;
+          align-items: center;
+        "
       >
         <div>
           <label for="status-select" style="color: #c2c2c2; margin-right: 10px">Status:</label>
@@ -28,12 +28,12 @@
             id="status-select"
             v-model="selectedStatus"
             style="
-            background-color: #1e2229;
-            color: white;
-            border: 1px solid #343b48;
-            padding: 5px 10px;
-            border-radius: 4px;
-          "
+              background-color: #1e2229;
+              color: white;
+              border: 1px solid #343b48;
+              padding: 5px 10px;
+              border-radius: 4px;
+            "
           >
             <option value="">All Statuses</option>
             <option value="Open">Open</option>
@@ -47,12 +47,12 @@
             id="sort-select"
             v-model="selectedSortOrder"
             style="
-            background-color: #1e2229;
-            color: white;
-            border: 1px solid #343b48;
-            padding: 5px 10px;
-            border-radius: 4px;
-          "
+              background-color: #1e2229;
+              color: white;
+              border: 1px solid #343b48;
+              padding: 5px 10px;
+              border-radius: 4px;
+            "
           >
             <option value="desc">Most Recent First</option>
             <option value="asc">Oldest First</option>
@@ -75,15 +75,15 @@
         <CrzLink :link="{ name: ticketRoute, params: { id: item.id } }"> #{{ item.id }} </CrzLink>
       </template>
 
-      <template #ticket_statuses_id="{ item }">
+      <template #ticketStatusesId="{ item }">
         <TicketStatusBadge
-          v-if="ticketStore.ticketStatusById(item.ticket_statuses_id)"
-          :status="ticketStore.ticketStatusById(item.ticket_statuses_id)?.name"
+          v-if="ticketStore.ticketStatusById(getTicketStatusId(item))"
+          :status="ticketStore.ticketStatusById(getTicketStatusId(item))?.name"
         />
       </template>
 
-      <template #ticket_categories_id="{ item }">
-        {{ ticketStore.ticketCategoryById(item.ticket_categories_id)?.name }}
+      <template #ticketCategoriesId="{ item }">
+        {{ ticketStore.ticketCategoryById(getTicketCategoryId(item))?.name }}
       </template>
 
       <template #username="{ item }">
@@ -92,6 +92,10 @@
 
       <template #email="{ item }">
         {{ item.user.email }}
+      </template>
+
+      <template #createdAt="{ item }">
+        {{ dateToStr(getTicketCreatedAt(item)) }}
       </template>
     </CrzTable>
   </div>
@@ -126,11 +130,11 @@ const route: RouteLocationNormalizedLoaded = useRoute()
  */
 const baseFields: Field[] = [
   { key: 'id', label: 'Ticket Number' },
-  { key: 'ticket_statuses_id', label: 'Status' },
-  { key: 'ticket_categories_id', label: 'Category' },
+  { key: 'ticketStatusesId', label: 'Status' },
+  { key: 'ticketCategoriesId', label: 'Category' },
   { key: 'username', label: 'Username' },
   { key: 'email', label: 'Email' },
-  { key: 'created_at', label: 'Creation Date', formatValue: (value: string) => dateToStr(value) },
+  { key: 'createdAt', label: 'Creation Date' },
 ]
 
 /**
@@ -278,8 +282,23 @@ const updateSearchTerms: (value: string) => void = (value: string): void => {
   filterAndSortTickets()
 }
 
+const getTicketStatusId: (ticket: TicketModel) => number = (ticket: TicketModel): number => {
+  const ticketWithCamelCase = ticket as TicketModel & { ticketStatusesId?: number }
+  return ticketWithCamelCase.ticketStatusesId ?? ticket.ticket_statuses_id ?? 0
+}
+
+const getTicketCategoryId: (ticket: TicketModel) => number = (ticket: TicketModel): number => {
+  const ticketWithCamelCase = ticket as TicketModel & { ticketCategoriesId?: number }
+  return ticketWithCamelCase.ticketCategoriesId ?? ticket.ticket_categories_id ?? 0
+}
+
+const getTicketCreatedAt: (ticket: TicketModel) => string = (ticket: TicketModel): string => {
+  const ticketWithCamelCase = ticket as TicketModel & { createdAt?: string }
+  return ticketWithCamelCase.createdAt ?? ticket.created_at ?? ''
+}
+
 /**
- * Filtre et trie les tickets selon les termes de recherche, 
+ * Filtre et trie les tickets selon les termes de recherche,
  * le statut sélectionné et l'ordre de tri sélectionné
  * @returns {void}
  */
@@ -300,19 +319,20 @@ const filterAndSortTickets: () => void = (): void => {
   // Filtrage des tickets selon le statut sélectionné
   if (selectedStatus.value) {
     filteredTicketsTmp = filteredTicketsTmp.filter((ticket: TicketModel): boolean => {
-      const statusName: string = ticketStore.ticketStatusById(ticket.ticket_statuses_id)?.name
+      const statusName: string = ticketStore.ticketStatusById(getTicketStatusId(ticket))?.name
       return statusName === selectedStatus.value
     })
   }
 
   // Filtrage des tickets selon l'ordre de tri sélectionné
   filteredTicketsTmp.sort((a: TicketModel, b: TicketModel): number => {
+    const createdDateA: number = new Date(getTicketCreatedAt(a)).getTime()
+    const createdDateB: number = new Date(getTicketCreatedAt(b)).getTime()
+
     if (selectedSortOrder.value === 'desc') {
-      // @ts-ignore
-      return new Date(b.created_at) - new Date(a.created_at)
+      return createdDateB - createdDateA
     } else {
-      // @ts-ignore
-      return new Date(a.created_at) - new Date(b.created_at)
+      return createdDateA - createdDateB
     }
   })
 

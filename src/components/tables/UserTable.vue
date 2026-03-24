@@ -13,6 +13,10 @@
         @update:modelValue="onSelectUserRole(item as UserModel, $event)"
       />
     </template>
+
+    <template #createdAt="{ item }">
+      {{ dateToStr(getUserCreatedAt(item as UserModel)) }}
+    </template>
   </CrzTable>
 </template>
 
@@ -80,6 +84,11 @@ const onSelectUserRole = (user: UserModel, item: { label: string; value: number 
   }
 }
 
+const getUserCreatedAt = (user: UserModel): string => {
+  const userWithCamelCase = user as UserModel & { createdAt?: string }
+  return userWithCamelCase.createdAt ?? user.created_at ?? ''
+}
+
 /* WATCHERS */
 watch(
   () => searchTerms.value,
@@ -131,11 +140,8 @@ const fields = [
     label: 'Role',
   },
   {
-    key: 'created_at',
+    key: 'createdAt',
     label: 'Creation Date',
-    formatValue: (value: string) => {
-      return dateToStr(value)
-    },
   },
 ]
 </script>

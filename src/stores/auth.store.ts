@@ -148,6 +148,8 @@ export const useAuthStore = defineStore('authStore', {
       try {
         await useAppStore().execWithPending<void>(async (): Promise<void> => {
           await AuthService.resetPassword(data)
+          this.setAuthToken(undefined)
+          this.setUser(undefined)
           await router.push({ name: 'login' })
           notify.success('Password reset successfully')
         })
@@ -172,6 +174,8 @@ export const useAuthStore = defineStore('authStore', {
       try {
         await useAppStore().execWithPending<void>(async (): Promise<void> => {
           await AuthService.resetEmail(data)
+          this.setAuthToken(undefined)
+          this.setUser(undefined)
           await router.push({ name: 'login' })
           notify.success('Email reset successfully')
         })

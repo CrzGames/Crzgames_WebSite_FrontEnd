@@ -44,7 +44,14 @@
 
               <!-- Lien pour réinitialiser le mot de passe -->
               <div class="sm:col-span-9">
-                <CrzLink :to="{ name: 'forgot-password' }">Reset my password</CrzLink>
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-x-1.5 font-medium text-blue-400 decoration-2 underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-60"
+                  :disabled="buttonSendResetPasswordLoading"
+                  @click="sendResetPasswordEmail"
+                >
+                  {{ buttonSendResetPasswordLoading ? 'Sending...' : 'Reset my password' }}
+                </button>
               </div>
             </div>
 
@@ -57,7 +64,14 @@
 
               <!-- Lien pour modifier l'email -->
               <div class="sm:col-span-9">
-                <CrzLink :to="{ name: 'modify-email' }">Change my email</CrzLink>
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-x-1.5 font-medium text-blue-400 decoration-2 underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-60"
+                  :disabled="buttonSendResetEmailLoading"
+                  @click="sendResetEmail"
+                >
+                  {{ buttonSendResetEmailLoading ? 'Sending...' : 'Change my email' }}
+                </button>
               </div>
             </div>
           </div>
@@ -75,7 +89,6 @@
 </template>
 
 <script lang="ts" setup>
-import CrzLink from '@/components/common/core/CrzLink.vue'
 import CrzInput from '@/components/common/core/CrzInput.vue'
 import { ref } from 'vue'
 import type { Ref } from 'vue'
@@ -86,6 +99,7 @@ import { useUserStore } from '@/stores/user.store'
 import UserModel from '@/core/models/UserModel'
 import { setMeta } from '@/plugins/crz-seo'
 import { notify } from '@/plugins/notyf'
+import { onMounted } from 'vue'
 
 /* SEO */
 setMeta({
@@ -104,6 +118,17 @@ const user: Ref<UserModel | undefined> = ref(useAuthStore().user)
  * @type {Ref<boolean>}
  */
 const buttonLoading: Ref<boolean> = ref(false)
+const buttonSendResetPasswordLoading: Ref<boolean> = ref(false)
+const buttonSendResetEmailLoading: Ref<boolean> = ref(false)
+
+/* STORE */
+const authStore = useAuthStore()
+
+/* HOOKS */
+onMounted(async (): Promise<void> => {
+  await authStore.fetchUser()
+  user.value = authStore.user
+})
 
 /* METHODS */
 /**
@@ -123,4 +148,48 @@ const updateUser: () => Promise<void> = async (): Promise<void> => {
   // Remet le loader à false pour permettre de soumettre à nouveau le formulaire
   buttonLoading.value = false
 }
+/**
+ * Envoie directement un email de réinitialisation du mot de passe
+ * à l'utilisateur connecté.
+ */
+const sendResetPasswordEmail: () => Promise<void> = async (): Promise<void> => {
+  await authStore.fetchUser()
+  const currentEmail: string | undefined = authStore.user?.email || user.value?.email
+
+  if (!currentEmail) {
+    notify.error('Unable to find your current email address')
+    return
+  }
+
+  buttonSendResetPasswordLoading.value = true
+
+  try {
+    await authStore.forgotPassword(currentEmail)
+  } finally {
+    buttonSendResetPasswordLoading.value = false
+  }
+}
+
+/**
+ * Envoie directement un email de modification d'adresse email
+ * à l'utilisateur connecté.
+ */
+const sendResetEmail: () => Promise<void> = async (): Promise<void> => {
+  await authStore.fetchUser()
+  const currentEmail: string | undefined = authStore.user?.email || user.value?.email
+
+  if (!currentEmail) {
+    notify.error('Unable to find your current email address')
+    return
+  }
+
+  buttonSendResetEmailLoading.value = true
+
+  try {
+    await authStore.modifyEmail(currentEmail)
+  } finally {
+    buttonSendResetEmailLoading.value = false
+  }
+}
 </script>
+

@@ -24,8 +24,35 @@ export interface iGameCarouselFormCommand {
   imageBucketName: string
   logoBucketName: string
   logoPathFilename: string
-  imageFilesId?: number
-  logoFilesId?: number
+  imageFilesId?: number | null
+  logoFilesId?: number | null
+}
+
+type tCarouselApiShape = Partial<{
+  buttonUrl: string | null
+  buttonContent: string | null
+  imageFilesId: number | null
+  logoFilesId: number | null
+}>
+
+const normalizeCarouselToFormCommand: (carousel: GameCarouselModel) => iGameCarouselFormCommand = (
+  carousel: GameCarouselModel,
+): iGameCarouselFormCommand => {
+  const normalizedCarousel: GameCarouselModel & tCarouselApiShape = carousel as GameCarouselModel & tCarouselApiShape
+
+  return {
+    id: normalizedCarousel.id,
+    title: normalizedCarousel.title,
+    content: normalizedCarousel.content,
+    button_url: normalizedCarousel.button_url ?? normalizedCarousel.buttonUrl ?? '',
+    button_content: normalizedCarousel.button_content ?? normalizedCarousel.buttonContent ?? '',
+    imagePathFilename: normalizedCarousel.imageFile?.pathfilename || '',
+    imageBucketName: normalizedCarousel.imageFile?.bucket?.name || '',
+    logoBucketName: normalizedCarousel.logoFile?.bucket?.name || '',
+    logoPathFilename: normalizedCarousel.logoFile?.pathfilename || '',
+    imageFilesId: normalizedCarousel.image_files_id ?? normalizedCarousel.imageFilesId ?? null,
+    logoFilesId: normalizedCarousel.logo_files_id ?? normalizedCarousel.logoFilesId ?? null,
+  }
 }
 
 export const useGameCarouselStore = defineStore('gameCarouselStore', {
@@ -67,21 +94,7 @@ export const useGameCarouselStore = defineStore('gameCarouselStore', {
       return await useAppStore().execWithPending(async () => {
         const carousels = await GameCarouselService.getAllCarousels()
         this.setCarousels(carousels)
-        const carouselFormCommands: iGameCarouselFormCommand[] = carousels.map((carousel) => {
-          return {
-            id: carousel.id,
-            title: carousel.title,
-            content: carousel.content,
-            button_url: carousel.button_url,
-            button_content: carousel.button_content,
-            imagePathFilename: carousel.imageFile?.pathfilename || '',
-            imageBucketName: carousel.imageFile?.bucket.name || '',
-            logoBucketName: carousel.logoFile?.bucket.name || '',
-            logoPathFilename: carousel.logoFile?.pathfilename || '',
-            imageFilesId: carousel.image_files_id,
-            logoFilesId: carousel.logo_files_id,
-          }
-        })
+        const carouselFormCommands: iGameCarouselFormCommand[] = carousels.map(normalizeCarouselToFormCommand)
         this.setCarouselFormCommands(carouselFormCommands)
         return carousels
       })
@@ -89,7 +102,7 @@ export const useGameCarouselStore = defineStore('gameCarouselStore', {
 
     async getCarouselById(id: number): Promise<GameCarouselModel | null> {
       return await useAppStore().execWithPending(async () => {
-        return await GameCarouselService.getById(id)
+        return await GameCarouselService.getCarouselById(id)
       })
     },
 

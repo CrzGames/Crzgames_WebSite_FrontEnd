@@ -9,6 +9,10 @@
       <CrzLink :link="{ name: gameChangeLogRoute, params: { id: item.id } }"> #{{ item.id }} </CrzLink>
     </template>
 
+    <template #createdAt="{ item }">
+      {{ dateToStr(getGameChangeLogCreatedAt(item as GameChangeLogModel)) }}
+    </template>
+
     <template #actions="{ item }">
       <CrzButton @click="openDeleteConfirmDeleteModal(item.id)" variant="red" title="Delete" size="sm">
         <CrzIcon :width="20" :height="20" mode="stroke" name="trash" />
@@ -114,6 +118,11 @@ const deleteGameChangeLog = async () => {
   }
 }
 
+const getGameChangeLogCreatedAt = (gameChangeLog: GameChangeLogModel): string => {
+  const gameChangeLogWithCamelCase = gameChangeLog as GameChangeLogModel & { createdAt?: string }
+  return gameChangeLogWithCamelCase.createdAt ?? gameChangeLog.created_at ?? ''
+}
+
 /* DATAS */
 const fields = [
   {
@@ -129,7 +138,7 @@ const fields = [
     label: 'Version',
   },
   {
-    key: 'created_at',
+    key: 'createdAt',
     label: 'Date Created',
     formatValue: (value: string) => {
       return dateToStr(value)

@@ -36,6 +36,8 @@
         :gameCategory="gameCategory"
         :gamePlatform="gamePlatform"
         :title="editingGame.title"
+        :upcomingGame="editingGame.upcomingGame"
+        :newGame="editingGame.newGame"
       />
     </div>
   </div>
@@ -188,7 +190,7 @@ const onUpdateGameData: (updatedGameData: iGameCommand) => void = (updatedGameDa
 const createGame: () => Promise<void> = async (): Promise<void> => {
   formButtonLoad.value = true
   const _game = editingGame.value
-  
+
   try {
     if (_game) {
       await useGameStore().createGame(_game)

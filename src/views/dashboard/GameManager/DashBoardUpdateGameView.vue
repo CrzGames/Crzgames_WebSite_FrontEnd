@@ -51,6 +51,8 @@
             :gameCategory="game.gameCategory"
             :gamePlatform="game.gamePlatform"
             :title="editingGame.title"
+            :upcomingGame="editingGame.upcomingGame"
+            :newGame="editingGame.newGame"
           />
         </div>
       </div>

@@ -4,7 +4,6 @@ import eslintPluginTypeScript from '@typescript-eslint/eslint-plugin'
 import eslintPluginStylistic from '@stylistic/eslint-plugin'
 import eslintPluginJSDoc from 'eslint-plugin-jsdoc'
 import eslintPluginUnusedImports from 'eslint-plugin-unused-imports'
-import eslintPluginImport from 'eslint-plugin-import'
 import eslintPluginVue from 'eslint-plugin-vue'
 import eslintParserVue from 'vue-eslint-parser'
 import eslintParserTypeScript from '@typescript-eslint/parser'
@@ -38,7 +37,6 @@ const mainConfig = {
     'eslint-plugin-jsdoc': eslintPluginJSDoc,
     '@stylistic-eslint-plugin': eslintPluginStylistic,
     'eslint-plugin-vue': eslintPluginVue,
-    'eslint-plugin-import': eslintPluginImport,
   },
   rules: {
     /* RAJOUTER LES RULES APRES FACTORISATION DU PROJET POUR NUXT */

@@ -100,20 +100,54 @@ const props = defineProps({
 
 /* DATA */
 const gameTabFilters = ['ALL', 'PC', 'CONSOLE', 'MOBILE']
+const pcPlatformHints = ['windows', 'linux', 'ubuntu', 'steam', 'macos', 'microsoft store', 'apple', 'html5', 'html']
+const consolePlatformHints = ['playstation', 'xbox', 'nintendo']
+const mobilePlatformHints = ['android', 'ios']
 
 /*REFS*/
 const activeTab = ref(gameTabFilters[0])
 
+/* METHODS */
+const getPlatformNames = (game: any): string[] => {
+  const platforms = game?.gamePlatform ?? game?.game_platform ?? []
+
+  if (!Array.isArray(platforms)) {
+    return []
+  }
+
+  return platforms
+    .map((platform: any) => String(platform?.name ?? '').toLowerCase().trim())
+    .filter((name: string) => name.length > 0)
+}
+
+const matchPlatformHints = (platformNames: string[], hints: string[]): boolean => {
+  return platformNames.some((platformName: string) => hints.some((hint: string) => platformName.includes(hint)))
+}
+
 /* COMPUTED */
 const filteredGames: ComputedRef<GameModel[]> = computed(() => {
   if (!props.games) return []
+
   if (activeTab.value === 'PC') {
-    return props.games.filter((game) => game.isPC)
+    return props.games.filter((game: any) => {
+      if (typeof game?.isPC === 'boolean') return game.isPC
+
+      return matchPlatformHints(getPlatformNames(game), pcPlatformHints)
+    })
   } else if (activeTab.value === 'CONSOLE') {
-    return props.games.filter((game) => game.isConsole)
+    return props.games.filter((game: any) => {
+      if (typeof game?.isConsole === 'boolean') return game.isConsole
+
+      return matchPlatformHints(getPlatformNames(game), consolePlatformHints)
+    })
   } else if (activeTab.value === 'MOBILE') {
-    return props.games.filter((game) => game.isMobile)
+    return props.games.filter((game: any) => {
+      if (typeof game?.isMobile === 'boolean') return game.isMobile
+
+      return matchPlatformHints(getPlatformNames(game), mobilePlatformHints)
+    })
   }
+
   return props.games
 })
 </script>

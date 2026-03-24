@@ -124,24 +124,10 @@ const downloads: DownloadConfig[] = [
   },
   {
     icon: 'apple',
-    title: 'macOS Intel x86_64',
-    subtitle: '(macOS 11.0+, Lion+)',
-    typeFile: ['.dmg', '.app'],
-    nameFile: 'CrzGamesSetup_x86_64',
-  },
-  {
-    icon: 'apple',
     title: 'macOS Apple Silicon arm64',
     subtitle: '(macOS 11.0+, Big Sur+)',
     typeFile: ['.dmg', '.app'],
     nameFile: 'CrzGamesSetup_arm64',
-  },
-  {
-    icon: 'apple',
-    title: 'macOS Universal x86_64/arm64',
-    subtitle: '(macOS 11.0+, Lion+/Big Sur+)',
-    typeFile: ['.dmg', '.app'],
-    nameFile: 'CrzGamesSetup_universal',
   },
   {
     icon: 'linux',

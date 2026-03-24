@@ -24,7 +24,7 @@
     <CrzConfirmModal
       :show="showModal2"
       :title="'Email Update Unsuccessful'"
-      :message="'The email address you have entered is already in use by another account. Please use a different email address to update your account. This is necessary to maintain the uniqueness of each user account and to ensure the security of account information.'"
+      :message="'This email is already used, or matches your current email address. Please enter a different email to continue.'"
       @update:show="showModal2 = $event"
       @ok="showModal2 = false"
       @cancel="showModal2 = false"
@@ -63,10 +63,19 @@ const resetEmail: () => Promise<void> = async (): Promise<void> => {
   try {
     await useAuthStore().resetEmail(data.value)
   } catch (error: any) {
-    if (error.response.data === 'Token expired') {
+    const apiMessage: string =
+      error?.response?.data?.message ||
+      error?.response?.data?.errors?.[0]?.message ||
+      (typeof error?.response?.data === 'string' ? error.response.data : '')
+
+    if (apiMessage === 'Token expired') {
       buttonLoading.value = false
       showModal.value = true
-    } else if (error.response.data.errors[0].message === 'This new email is already in use') {
+    } else if (
+      apiMessage === 'New email cannot be same as old email' ||
+      apiMessage.includes('already been taken') ||
+      apiMessage.includes('already in use')
+    ) {
       buttonLoading.value = false
       showModal2.value = true
     }

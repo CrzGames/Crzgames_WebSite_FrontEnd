@@ -14,6 +14,29 @@ const user: string | undefined = CookieService.getCookie('user')
 const tempVerifyEmail: string | undefined = CookieService.getCookie('temp_verify_email')
 const authToken: string | undefined = CookieService.getCookie('authToken')
 
+const getApiErrorMessage = (error: any, fallback: string): string => {
+  const responseData = error?.response?.data
+
+  if (typeof responseData === 'string' && responseData.trim().length > 0) {
+    return responseData
+  }
+
+  if (typeof responseData?.message === 'string' && responseData.message.trim().length > 0) {
+    return responseData.message
+  }
+
+  const validationMessage = responseData?.errors?.[0]?.message
+  if (typeof validationMessage === 'string' && validationMessage.trim().length > 0) {
+    return validationMessage
+  }
+
+  if (typeof error?.message === 'string' && error.message.trim().length > 0) {
+    return error.message
+  }
+
+  return fallback
+}
+
 export const useAuthStore = defineStore('authStore', {
   state: () => ({
     user: (user ? JSON.parse(user) : undefined) as UserModel | undefined,
@@ -130,7 +153,7 @@ export const useAuthStore = defineStore('authStore', {
         })
       } catch (e) {
         console.error(e)
-        notify.error('Failed to reset password')
+        notify.error(getApiErrorMessage(e, 'Failed to reset password'))
         throw e
       }
     },
@@ -154,7 +177,7 @@ export const useAuthStore = defineStore('authStore', {
         })
       } catch (e) {
         console.error(e)
-        notify.error('Failed to reset email')
+        notify.error(getApiErrorMessage(e, 'Failed to reset email'))
         throw e
       }
     },

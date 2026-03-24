@@ -70,10 +70,15 @@ const resetPassword: () => Promise<void> = async (): Promise<void> => {
   try {
     await useAuthStore().resetPassword(data.value)
   } catch (error: any) {
-    if (error.response.data === 'Token expired') {
+    const apiMessage: string =
+      error?.response?.data?.message ||
+      error?.response?.data?.errors?.[0]?.message ||
+      (typeof error?.response?.data === 'string' ? error.response.data : '')
+
+    if (apiMessage === 'Token expired') {
       buttonLoading.value = false
       showModal.value = true
-    } else if (error.response.data === 'New password cannot be same as old password') {
+    } else if (apiMessage === 'New password cannot be same as old password') {
       buttonLoading.value = false
       showModal2.value = true
     } else {

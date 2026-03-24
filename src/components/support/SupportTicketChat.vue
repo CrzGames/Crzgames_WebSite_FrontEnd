@@ -8,16 +8,22 @@
           v-for="ticketResponse in ticketResponses"
           :key="ticketResponse.id"
           class="flex w-full"
-          :class="{ 'justify-end': !ticketResponse.is_support, 'justify-start': ticketResponse.is_support }"
+          :class="{
+            'justify-end': !isSupportTicketResponse(ticketResponse),
+            'justify-start': isSupportTicketResponse(ticketResponse),
+          }"
         >
           <div
             class="message-bubble"
-            :class="{ 'right-bubble': !ticketResponse.is_support, 'left-bubble': ticketResponse.is_support }"
+            :class="{
+              'right-bubble': !isSupportTicketResponse(ticketResponse),
+              'left-bubble': isSupportTicketResponse(ticketResponse),
+            }"
           >
             <SupportChatBubble
               :user="ticketResponse.user"
-              :is-support="ticketResponse.is_support"
-              :date="ticketResponse.created_at"
+              :is-support="isSupportTicketResponse(ticketResponse)"
+              :date="getTicketResponseCreatedAt(ticketResponse)"
               :message="ticketResponse.content"
             />
           </div>
@@ -57,6 +63,7 @@ import type { Ref, ComputedRef } from 'vue'
 import TicketModel from '@/core/models/TicketModel'
 import { TicketStatus } from '@/core/enums/TicketStatus'
 import TicketService from '@/core/services/TicketService'
+import { useTicketStore } from '@/stores/ticket.store'
 
 /* TYPES */
 /**
@@ -81,7 +88,7 @@ const props: Props = defineProps({
  * @param {string} event - Le nom de l'événement à émettre
  * @param {...any} args - Les arguments à passer à l'événement
  */
-const emit: (event: "update:ticket", ...args: any[]) => void = defineEmits(['update:ticket'])
+const emit: (event: 'update:ticket', ...args: any[]) => void = defineEmits(['update:ticket'])
 
 /* ROUTE */
 /**
@@ -110,13 +117,15 @@ const ticketResponses: Ref<TicketResponseModel[]> = ref([])
  */
 const responseContent: Ref<string> = ref('')
 
+const ticketStore: any = useTicketStore()
+
 /* COMPUTED REFS */
 /**
  * Computed ref pour vérifier si l'utilisateur est autorisé à envoyer une réponse
  * @returns {ComputedRef<boolean>}
  */
 const isAuthorizedSendResponse: ComputedRef<boolean> = computed((): boolean => {
-  return props.ticket?.status?.name !== TicketStatus.CLOSE && responseContent.value !== ''
+  return getTicketStatusName(props.ticket) !== TicketStatus.CLOSE && responseContent.value.trim() !== ''
 })
 
 /* HOOKS */
@@ -162,6 +171,35 @@ const createTicketResponse: () => Promise<void> = async (): Promise<void> => {
     // Mettre à jour le ticket
     emit('update:ticket')
   }
+}
+
+const getTicketStatusId: (ticket: TicketModel | null) => number = (ticket: TicketModel | null): number => {
+  if (!ticket) return 0
+  const ticketWithCamelCase = ticket as TicketModel & { ticketStatusesId?: number }
+  return ticketWithCamelCase.ticketStatusesId ?? ticket.ticket_statuses_id ?? 0
+}
+
+const getTicketStatusName: (ticket: TicketModel | null) => string | undefined = (
+  ticket: TicketModel | null,
+): string | undefined => {
+  if (!ticket) return undefined
+
+  const ticketWithRelations = ticket as TicketModel & { ticketStatus?: { name?: string } }
+  return ticketWithRelations.ticketStatus?.name ?? ticketStore.ticketStatusById(getTicketStatusId(ticket))?.name
+}
+
+const isSupportTicketResponse: (ticketResponse: TicketResponseModel) => boolean = (
+  ticketResponse: TicketResponseModel,
+): boolean => {
+  const ticketResponseWithCamelCase = ticketResponse as TicketResponseModel & { isSupport?: boolean }
+  return ticketResponseWithCamelCase.isSupport ?? ticketResponseWithCamelCase.is_support ?? false
+}
+
+const getTicketResponseCreatedAt: (ticketResponse: TicketResponseModel) => string = (
+  ticketResponse: TicketResponseModel,
+): string => {
+  const ticketResponseWithCamelCase = ticketResponse as TicketResponseModel & { createdAt?: string }
+  return ticketResponseWithCamelCase.createdAt ?? ticketResponse.created_at ?? ''
 }
 
 /**

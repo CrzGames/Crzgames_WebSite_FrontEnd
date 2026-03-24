@@ -21,7 +21,7 @@ export default class GameChangeLogService extends BaseApiService {
   }
 
   static async getByGameId(gameId: number): Promise<GameChangeLogModel[]> {
-    return await this.get(`/game-change-logs/${gameId}`)
+    return await this.get(`/game-change-logs/game/${gameId}`)
   }
   static async getByGameTitle(gameTitle: string): Promise<GameChangeLogModel[]> {
     return await this.get(`/game-change-logs/game-title/${gameTitle}`)

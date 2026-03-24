@@ -1,6 +1,5 @@
 <template>
   <div>
-    <!-- Le formulaire de modification du changelog du jeu -->
     <ChangeLogForm
       v-if="gameChangeLog"
       :gameChangeLog="gameChangeLog"
@@ -22,67 +21,43 @@ import { setMeta } from '@/plugins/crz-seo'
 import { notify } from '@/plugins/notyf'
 import GameChangeLogModel from '../../../core/models/GameChangeLogModel'
 
-/* SEO */
 setMeta({
   title: 'Update Change logs manager',
 })
 
-/* ROUTER */
 const route: RouteLocationNormalizedLoaded = useRoute()
-
-/* PARAMS ROUTE */
-/**
- * Récupération de l'id du GameChangeLog dans les paramètres de la route
- * @type {number}
- */
 const gameChangeLogId: number = Number(route.params.id)
 
-/* REFS */
-/**
- * GameChangeLog à modifier, initialisé à partir de l'id récupéré 
- * dans les paramètres de la route
- * @type {Ref<iUpdateGameChangeLogCommand | undefined>}
- */
 const gameChangeLog: Ref<iUpdateGameChangeLogCommand | undefined> = ref(undefined)
-
-/**
- * Chargement du bouton lors de la soumission du formulaire
- * permet d'éviter les double soumissions
- * @type {Ref<boolean>}
- */
 const buttonLoading: Ref<boolean> = ref(false)
 
-/* HOOK - CYCLE */
-/**
- * onMounted hook
- * @returns {Promise<void>}
- */
 onMounted(async (): Promise<void> => {
-  if (gameChangeLogId) {
-    const gameChangeLogTmp: GameChangeLogModel | null = await useGameChangeLogStore().fetchChangeLogById(gameChangeLogId)
-    if (!!gameChangeLogTmp) {
-      gameChangeLog.value = {
-        id: gameChangeLogTmp.id,
-        games_id: gameChangeLogTmp.games_id,
-        version: gameChangeLogTmp.version,
-        content: gameChangeLogTmp.content,
-      }
-    }
+  if (!gameChangeLogId) return
+
+  const gameChangeLogTmp: GameChangeLogModel | null = await useGameChangeLogStore().fetchChangeLogById(gameChangeLogId)
+
+  if (!gameChangeLogTmp) return
+
+  const gameChangeLogWithCamelCase = gameChangeLogTmp as GameChangeLogModel & { gamesId?: number }
+  gameChangeLog.value = {
+    id: gameChangeLogTmp.id,
+    games_id: gameChangeLogTmp.games_id ?? gameChangeLogWithCamelCase.gamesId ?? 0,
+    version: gameChangeLogTmp.version,
+    content: gameChangeLogTmp.content,
   }
 })
 
-/* METHODS */
 const handleSubmitEditChangeLog: () => Promise<void> = async (): Promise<void> => {
-  // Active le bouton de chargement le temps de la requête
+  if (!gameChangeLog.value) return
+
   buttonLoading.value = true
-
-  // Met à jour le changelog du jeu
-  await useGameChangeLogStore().updateChangeLog(gameChangeLogId, gameChangeLog.value)
-
-  // Désactive le bouton de chargement
-  buttonLoading.value = false
-
-  // Notification de succès
-  notify.success('Changelog updated successfully')
+  try {
+    await useGameChangeLogStore().updateChangeLog(gameChangeLogId, gameChangeLog.value)
+    notify.success('Changelog updated successfully')
+  } catch (error: any) {
+    notify.error(error?.response?.data?.message || 'Failed to update changelog')
+  } finally {
+    buttonLoading.value = false
+  }
 }
 </script>

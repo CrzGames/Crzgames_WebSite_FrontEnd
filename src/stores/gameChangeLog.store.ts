@@ -5,6 +5,25 @@ import type { iGameChangeLogCommand, iUpdateGameChangeLogCommand } from '@/core/
 import { notify } from '@/plugins/notyf'
 import GameChangeLogService from '@/core/services/GameChangeLogService'
 
+type tGameChangeLogApiShape = GameChangeLogModel & {
+  gamesId?: number
+  releaseDate?: string
+  createdAt?: string
+  updatedAt?: string
+}
+
+const normalizeGameChangeLog = (gameChangeLog: GameChangeLogModel): GameChangeLogModel => {
+  const normalizedGameChangeLog: tGameChangeLogApiShape = gameChangeLog as tGameChangeLogApiShape
+
+  return {
+    ...normalizedGameChangeLog,
+    games_id: normalizedGameChangeLog.games_id ?? normalizedGameChangeLog.gamesId ?? 0,
+    release_date: normalizedGameChangeLog.release_date ?? normalizedGameChangeLog.releaseDate ?? '',
+    created_at: normalizedGameChangeLog.created_at ?? normalizedGameChangeLog.createdAt ?? '',
+    updated_at: normalizedGameChangeLog.updated_at ?? normalizedGameChangeLog.updatedAt ?? '',
+  } as GameChangeLogModel
+}
+
 export const useGameChangeLogStore = defineStore('gameChangeLog', {
   state: () => ({
     gameChangeLogs: [] as GameChangeLogModel[],
@@ -14,7 +33,8 @@ export const useGameChangeLogStore = defineStore('gameChangeLog', {
     async fetchAllChangeLogs() {
       return await useAppStore().execWithPending(async () => {
         try {
-          this.gameChangeLogs = await GameChangeLogService.getAll()
+          const gameChangeLogs: GameChangeLogModel[] = await GameChangeLogService.getAll()
+          this.gameChangeLogs = gameChangeLogs.map(normalizeGameChangeLog)
         } catch (error) {
           console.error('Erreur lors de la récupération des change logs', error)
         }
@@ -23,7 +43,8 @@ export const useGameChangeLogStore = defineStore('gameChangeLog', {
     async fetchChangeLogById(id: number): Promise<GameChangeLogModel | null> {
       await useAppStore().execWithPending(async () => {
         try {
-          this.gameChangeLog = await GameChangeLogService.getById(id)
+          const gameChangeLog: GameChangeLogModel = await GameChangeLogService.getById(id)
+          this.gameChangeLog = normalizeGameChangeLog(gameChangeLog)
         } catch (error) {
           console.error('Erreur lors de la récupération du change log', error)
         }
@@ -32,21 +53,23 @@ export const useGameChangeLogStore = defineStore('gameChangeLog', {
     },
     async fetchChangeLogsByGameId(gameId: number): Promise<void> {
       try {
-        this.gameChangeLogs = await GameChangeLogService.getByGameId(gameId)
+        const gameChangeLogs: GameChangeLogModel[] = await GameChangeLogService.getByGameId(gameId)
+        this.gameChangeLogs = gameChangeLogs.map(normalizeGameChangeLog)
       } catch (error) {
         console.error('Erreur lors de la récupération des change logs pour le jeu', error)
       }
     },
     async fetchChangeLogsByGameTitle(gameTitle: string): Promise<void> {
       return await useAppStore().execWithPending(async () => {
-        this.gameChangeLogs = await GameChangeLogService.getByGameTitle(gameTitle)
+        const gameChangeLogs: GameChangeLogModel[] = await GameChangeLogService.getByGameTitle(gameTitle)
+        this.gameChangeLogs = gameChangeLogs.map(normalizeGameChangeLog)
       })
     },
     async createChangeLog(changeLog: iGameChangeLogCommand): Promise<void> {
       try {
         await useAppStore().execWithPending(async () => {
           const newChangeLog: GameChangeLogModel = await GameChangeLogService.createChangeLog(changeLog)
-          this.gameChangeLogs.push(newChangeLog)
+          this.gameChangeLogs.push(normalizeGameChangeLog(newChangeLog))
         })
       } catch (error) {
         console.error("Erreur lors de la création d'un change log", error)
@@ -63,6 +86,7 @@ export const useGameChangeLogStore = defineStore('gameChangeLog', {
         })
       } catch (error) {
         console.error("Erreur lors de la mise à jour d'un change log", error)
+        throw error
       }
     },
     async deleteChangeLog(id: number): Promise<void> {

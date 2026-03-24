@@ -10,12 +10,22 @@ export default class GameChangeLogModel extends BaseModel {
   content: string
 
   constructor(gameChangeLog: GameChangeLogModel) {
-    super(gameChangeLog.created_at, gameChangeLog.updated_at)
+    const gameChangeLogWithCamelCase = gameChangeLog as GameChangeLogModel & {
+      gamesId?: number
+      releaseDate?: string
+      createdAt?: string
+      updatedAt?: string
+    }
+
+    super(
+      gameChangeLog.created_at ?? gameChangeLogWithCamelCase.createdAt ?? '',
+      gameChangeLog.updated_at ?? gameChangeLogWithCamelCase.updatedAt ?? '',
+    )
     this.id = gameChangeLog.id
-    this.games_id = gameChangeLog.games_id
+    this.games_id = gameChangeLog.games_id ?? gameChangeLogWithCamelCase.gamesId ?? 0
     this.game = gameChangeLog.game
     this.version = gameChangeLog.version
-    this.release_date = gameChangeLog.release_date
+    this.release_date = gameChangeLog.release_date ?? gameChangeLogWithCamelCase.releaseDate ?? ''
     this.content = gameChangeLog.content
   }
 }

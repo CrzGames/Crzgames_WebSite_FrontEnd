@@ -480,7 +480,7 @@ const routes: Readonly<RouteRecordRaw[]> = [
   {
     path: '/maintenance',
     name: 'maintenance',
-    component: MaintenanceWebSiteView.vue,
+    component: MaintenanceWebSiteView,
     beforeEnter: isNotMaintenanceMiddleware,
   },
 ]

@@ -24,8 +24,8 @@
       />
     </template>
 
-    <template #created-at="{ item }">
-      {{ dateToStr(item.created_at) }}
+    <template #createdAt="{ item }">
+      {{ dateToStr(getGameVersionCreatedAt(item as GameVersionModel)) }}
     </template>
 
     <template #actions="{ item }">
@@ -56,7 +56,6 @@ import type GameVersionModel from '@/core/models/GameVersionModel'
 import { GameVersionService } from '@/core/services/GameVersionService'
 import { dateToStr } from '@/core/utils/dateUtils'
 import { notify } from '@/plugins/notyf'
-import CrzLink from '@/components/common/core/CrzLink.vue'
 import CrzToggle from '@/components/inputs/CrzToggle.vue'
 
 /* PROPS */
@@ -82,7 +81,7 @@ const fields: Array<{ key: string; label: string; formatValue?: (value: string) 
   { key: 'game-title', label: 'Game Title' },
   { key: 'version', label: 'Version' },
   { key: 'isAvailable', label: 'Available Download' },
-  { key: 'created-at', label: 'Date Created' },
+  { key: 'createdAt', label: 'Date Created' },
   { key: 'actions', label: 'Actions' },
 ]
 
@@ -90,6 +89,11 @@ const fields: Array<{ key: string; label: string; formatValue?: (value: string) 
 const updateSearchTerms = (value: string): void => {
   searchTerms.value = value
   filterGameVersionsByGameTitleAndVersion()
+}
+
+const getGameVersionCreatedAt = (gameVersion: GameVersionModel): string => {
+  const gameVersionWithCamelCase = gameVersion as GameVersionModel & { createdAt?: string }
+  return gameVersionWithCamelCase.createdAt ?? gameVersion.created_at ?? ''
 }
 
 // Méthode pour filtrer les versions des jeux par titre et version

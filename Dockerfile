@@ -1,5 +1,5 @@
 # Set version LTS Node.js
-FROM node:24.11.0
+FROM node:25.8.2
 
 WORKDIR /app
 

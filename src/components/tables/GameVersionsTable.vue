@@ -19,7 +19,7 @@
 
     <template #isAvailable="{ item }">
       <CrzToggle
-        :model-value="item.is_available"
+        :model-value="getGameVersionAvailability(item as GameVersionModel)"
         @update:modelValue="updateAvailabilityGameVersion(item as GameVersionModel)"
       />
     </template>
@@ -91,6 +91,11 @@ const updateSearchTerms = (value: string): void => {
   filterGameVersionsByGameTitleAndVersion()
 }
 
+const getGameVersionAvailability = (gameVersion: GameVersionModel): boolean => {
+  const gameVersionWithCamelCase = gameVersion as GameVersionModel & { isAvailable?: boolean }
+  return gameVersionWithCamelCase.isAvailable ?? gameVersion.is_available ?? false
+}
+
 const getGameVersionCreatedAt = (gameVersion: GameVersionModel): string => {
   const gameVersionWithCamelCase = gameVersion as GameVersionModel & { createdAt?: string }
   return gameVersionWithCamelCase.createdAt ?? gameVersion.created_at ?? ''
@@ -145,13 +150,21 @@ const deleteGameVersion = async (): Promise<void> => {
 }
 
 const updateAvailabilityGameVersion = async (gameVersion: GameVersionModel): Promise<void> => {
+  const gameVersionWithCamelCase = gameVersion as GameVersionModel & { isAvailable?: boolean }
+  const previousAvailability = getGameVersionAvailability(gameVersion)
+  const nextAvailability = !previousAvailability
+
   try {
-    gameVersion.is_available = !gameVersion.is_available
+    gameVersion.is_available = nextAvailability
+    gameVersionWithCamelCase.isAvailable = nextAvailability
+
     await GameVersionService.updateGameVersion(gameVersion.game.id, gameVersion.id, {
-      is_available: gameVersion.is_available,
+      is_available: nextAvailability,
     })
     notify.success('Availability updated successfully')
   } catch (error) {
+    gameVersion.is_available = previousAvailability
+    gameVersionWithCamelCase.isAvailable = previousAvailability
     console.error('Failed to update availability:', error)
     notify.error('Failed to update availability')
   }

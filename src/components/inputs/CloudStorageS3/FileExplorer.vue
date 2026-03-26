@@ -361,6 +361,7 @@ import { useInfiniteScroll } from '@vueuse/core'
 import SelectBucket from '@/components/inputs/CloudStorageS3/SelectBucket.vue'
 import { useBucketStore } from '@/stores/bucket.store'
 import BucketModel from '@/core/models/BucketModel'
+import CookieService from '@/core/services/CookieService'
 
 /* List files buckets */
 interface Item {
@@ -555,6 +556,11 @@ const checkForScrollbar = () => {
   }
 }
 
+const getAuthorizationHeader = (): Record<string, string> => {
+  const token: string | undefined = CookieService.getCookie('authToken')
+  return token ? { Authorization: `Bearer ${token}` } : {}
+}
+
 const scrollToTop = () => {
   if (el.value) {
     el.value.scrollTop = 0
@@ -720,13 +726,40 @@ const closeModalPreviewFileText = (): void => {
 }
 
 const downloadFile = async (item: Item) => {
-  const params = new URLSearchParams({
-    pathFilename: item.Key,
-    bucketName: selectedBucket.value,
-  }).toString()
+  try {
+    const params = new URLSearchParams({
+      pathFilename: item.Key,
+      bucketName: selectedBucket.value,
+    }).toString()
 
-  const downloadUrl: string = `${import.meta.env.VITE_API_BASE_URL}/cloud-storage-s3/download?${params}`
-  window.open(downloadUrl, '_blank')
+    const downloadUrl: string = `${import.meta.env.VITE_API_BASE_URL}/cloud-storage-s3/download?${params}`
+    const token: string | undefined = CookieService.getCookie('authToken')
+    const response = await fetch(downloadUrl, {
+      method: 'GET',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+
+    if (!response.ok) {
+      throw new Error(await response.text())
+    }
+
+    const blob: Blob = await response.blob()
+    const objectUrl: string = URL.createObjectURL(blob)
+    const fileName: string = isFolder(item)
+      ? `${getFolderName(item.Key) || 'archive'}.zip`
+      : getFileName(item.Key) || 'download'
+
+    const link: HTMLAnchorElement = document.createElement('a')
+    link.href = objectUrl
+    link.download = fileName
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(objectUrl)
+  } catch (error) {
+    console.error('Failed to download file:', error)
+    notify.error('Download failed')
+  }
 }
 
 const confirmDelete = async (): Promise<void> => {
@@ -736,6 +769,7 @@ const confirmDelete = async (): Promise<void> => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          ...getAuthorizationHeader(),
         },
         body: JSON.stringify({
           bucketName: selectedBucket.value,
@@ -819,6 +853,7 @@ const fetchFiles = async (prefix: string[] = []): Promise<void> => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...getAuthorizationHeader(),
       },
       body: JSON.stringify({
         bucketName: selectedBucket.value,
@@ -1030,6 +1065,7 @@ const uploadFileOrFolderToServer = async (formData: FormData): Promise<void> => 
     try {
       const response = await fetch(import.meta.env.VITE_API_BASE_URL + '/cloud-storage-s3/upload', {
         method: 'POST',
+        headers: getAuthorizationHeader(),
         body: individualFormData,
       })
 

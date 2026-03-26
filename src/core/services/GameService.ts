@@ -2,8 +2,35 @@ import BaseApiService from '@/core/services/BaseApiService'
 import GameModel from '@/core/models/GameModel'
 import type { iGameBinaryCommand } from '@/core/services/GameBinaryService'
 
+export type GameMode = 'solo' | 'multiplayer' | 'both'
+export type PegiRating = 'PEGI 3' | 'PEGI 7' | 'PEGI 12' | 'PEGI 16' | 'PEGI 18'
+export type GameMediaType = 'screenshot' | 'trailer' | 'gameplay'
+
+export interface iGameConfigurationCommand {
+  cpuIntel: string
+  cpuAmd: string
+  gpuNvidia: string
+  gpuAmd: string
+  ram: string
+  storage: string
+  os: string
+  internet: boolean | null
+  additionalNotes: string | null
+}
+
+export interface iGameMediaCommand {
+  pathFilename: string
+  bucketName: string
+  type: GameMediaType
+}
+
 export interface iGameCommand {
   title: string
+  gameMode: GameMode
+  publisher: string
+  developer: string
+  pegiRating: PegiRating
+  releaseDate: string | null
   upcomingGame: boolean
   newGame: boolean
   trailerPathFilename: string
@@ -14,8 +41,12 @@ export interface iGameCommand {
   logoBucketName: string
   categoryIds: number[]
   platformIds: number[]
+  languageIds: number[]
   binaries: iGameBinaryCommand[]
   description: string
+  gameConfigurationsMinimal: iGameConfigurationCommand
+  gameConfigurationsRecommended: iGameConfigurationCommand
+  gameMedias: iGameMediaCommand[]
 }
 
 export interface iUpdateGameCommand extends iGameCommand {

@@ -11,6 +11,8 @@
         :game="editingGame"
         :gameCategory="gameCategory"
         :gamePlatform="gamePlatform"
+        :gameLanguage="gameLanguage"
+        :showBinaries="true"
         :buckets="buckets"
         :load="formButtonLoad"
         buttonLabel="Create"
@@ -18,6 +20,7 @@
         @update:game="onUpdateGameData"
         @update:gameCategory="gameCategory = $event"
         @update:gamePlatform="gamePlatform = $event"
+        @update:gameLanguage="gameLanguage = $event"
       />
     </div>
 
@@ -46,6 +49,7 @@
 import { computed, onMounted, ref } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
 import GameCategoryModel from '@/core/models/GameCategoryModel'
+import LanguageModel from '@/core/models/LanguageModel'
 import { useBucketStore } from '@/stores/bucket.store'
 import BucketModel from '@/core/models/BucketModel'
 import GameForm from '@/components/forms/GameForm.vue'
@@ -94,6 +98,11 @@ const buckets: Ref<BucketModel[]> = ref([])
  */
 const editingGame: Ref<iGameCommand> = ref({
   title: '',
+  gameMode: 'both',
+  publisher: '',
+  developer: '',
+  pegiRating: 'PEGI 12',
+  releaseDate: null,
   upcomingGame: false,
   newGame: false,
   description: '',
@@ -105,7 +114,31 @@ const editingGame: Ref<iGameCommand> = ref({
   logoBucketName: '',
   categoryIds: [],
   platformIds: [],
+  languageIds: [],
   binaries: [],
+  gameConfigurationsMinimal: {
+    cpuIntel: '',
+    cpuAmd: '',
+    gpuNvidia: '',
+    gpuAmd: '',
+    ram: '',
+    storage: '',
+    os: '',
+    internet: null,
+    additionalNotes: null,
+  },
+  gameConfigurationsRecommended: {
+    cpuIntel: '',
+    cpuAmd: '',
+    gpuNvidia: '',
+    gpuAmd: '',
+    ram: '',
+    storage: '',
+    os: '',
+    internet: null,
+    additionalNotes: null,
+  },
+  gameMedias: [],
 })
 
 /**
@@ -119,6 +152,12 @@ const gameCategory: Ref<GameCategoryModel[]> = ref([])
  * @type {Ref<GamePlatformModel[]>}
  */
 const gamePlatform: Ref<GamePlatformModel[]> = ref([])
+
+/**
+ * Reference pour les langues du jeu.
+ * @type {Ref<LanguageModel[]>}
+ */
+const gameLanguage: Ref<LanguageModel[]> = ref([])
 
 /* COMPUTED REFS */
 /**

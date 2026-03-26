@@ -131,38 +131,10 @@ const downloads: DownloadConfig[] = [
   },
   {
     icon: 'linux',
-    title: 'Linux x86_64 (Debian/Ubuntu)',
-    subtitle: '(Debian 8+, Ubuntu 12.04+, Mint 13+, glibc 2.17+, kernel 3.2+)',
-    typeFile: ['.deb'],
-    nameFile: 'CrzGamesSetup_x86_64',
-  },
-  {
-    icon: 'linux',
-    title: 'Linux x86_64 (Fedora/RHEL)',
-    subtitle: '(Fedora 20+, RHEL/CentOS 7+, Rocky/AlmaLinux 8+, openSUSE 13.1+, glibc 2.17+, kernel 3.2+)',
-    typeFile: ['.rpm'],
-    nameFile: 'CrzGamesSetup_x86_64',
-  },
-  {
-    icon: 'linux',
     title: 'Linux x86_64 (Universal)',
     subtitle: '(Any distro, glibc 2.17+, kernel 3.2+)',
     typeFile: ['.AppImage'],
     nameFile: 'CrzGamesSetup_x86_64',
-  },
-  {
-    icon: 'linux',
-    title: 'Linux arm64 (Debian/Ubuntu)',
-    subtitle: '(Debian 8+, Ubuntu 12.04+, Mint 13+, glibc 2.17+, kernel 4.1+)',
-    typeFile: ['.deb'],
-    nameFile: 'CrzGamesSetup_arm64',
-  },
-  {
-    icon: 'linux',
-    title: 'Linux arm64 (Fedora/RHEL)',
-    subtitle: '(Fedora 20+, RHEL/CentOS 7+, Rocky/AlmaLinux 8+, openSUSE 13.1+, glibc 2.17+, kernel 4.1+)',
-    typeFile: ['.rpm'],
-    nameFile: 'CrzGamesSetup_arm64',
   },
   {
     icon: 'linux',

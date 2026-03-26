@@ -3,10 +3,10 @@
   <div v-if="!props.isFirstInSection" class="border-t-4 border-gray-600"></div>
 
   <!-- Contenu de la section -->
-  <div class="m-5 flex flex-col items-center justify-between sm:flex-row gap-4 sm:gap-6">
-    <div class="flex flex-col items-center sm:flex-row gap-4 sm:gap-6 p-4 sm:p-5">
+  <div class="m-5 flex flex-col items-center justify-between gap-4 sm:flex-row sm:gap-6">
+    <div class="flex flex-col items-center gap-4 p-4 sm:flex-row sm:gap-6 sm:p-5">
       <!-- Icon, qui représente le type de fichier -->
-      <div class="w-16 sm:w-20 flex-shrink-0 flex justify-center">
+      <div class="flex w-16 flex-shrink-0 justify-center sm:w-20">
         <CrzIcon
           :name="props.icon"
           mode="fill"
@@ -18,18 +18,15 @@
       </div>
 
       <!-- Titre, sous-titre et sélection du type de fichier via un select -->
-      <div class="flex-1 min-w-0 text-center sm:text-left">
+      <div class="min-w-0 flex-1 text-center sm:text-left">
         <!-- Titre -->
-        <h1 class="text-lg sm:text-xl font-semibold text-white mb-1 sm:mb-2">{{ props.title }}</h1>
+        <h1 class="mb-1 text-lg font-semibold text-white sm:mb-2 sm:text-xl">{{ props.title }}</h1>
 
         <!-- Sous-titre -->
-        <p class="text-white break-words text-sm sm:text-base mb-2 sm:mb-3">{{ props.subtitle }}</p>
+        <p class="mb-2 break-words text-sm text-white sm:mb-3 sm:text-base">{{ props.subtitle }}</p>
 
         <!-- Sélection du type de fichier -->
-        <select
-          v-model="selectedType"
-          class="bg-yellow-500 text-black border-none py-1 px-2 rounded hover:opacity-80"
-        >
+        <select v-model="selectedType" class="rounded border-none bg-yellow-500 px-2 py-1 text-black hover:opacity-80">
           <option v-for="type in props.typeFile" :key="type">{{ type }}</option>
         </select>
       </div>
@@ -37,8 +34,8 @@
 
     <!-- Bouton de téléchargement avec une icône et un texte -->
     <a :href="computedUrl" target="_blank">
-      <CrzButton class="w-full sm:w-auto mt-2 sm:mt-0">
-        <span class="flex w-full items-center gap-2 justify-center">
+      <CrzButton class="mt-2 w-full sm:mt-0 sm:w-auto">
+        <span class="flex w-full items-center justify-center gap-2">
           <CrzIcon name="download" mode="stroke" :width="20" :height="20" />
           Download
         </span>

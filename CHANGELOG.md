@@ -2,80 +2,69 @@
 
 ## [1.24.0](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/compare/v1.23.2...v1.24.0) (2024-06-19)
 
-
 ### Features
 
-* moved code and add comment ([70848b9](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/70848b9eccde3fb99e602e424ce3029f9e7bd65b))
+- moved code and add comment ([70848b9](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/70848b9eccde3fb99e602e424ce3029f9e7bd65b))
 
 ## [1.23.2](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/compare/v1.23.1...v1.23.2) (2024-06-18)
 
-
 ### Bug Fixes
 
-* fixed signup ([a3e7653](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/a3e765357d27d5625d16d7d823952212dd08b8c9))
+- fixed signup ([a3e7653](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/a3e765357d27d5625d16d7d823952212dd08b8c9))
 
 ## [1.23.1](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/compare/v1.23.0...v1.23.1) (2024-06-18)
 
-
 ### Bug Fixes
 
-* fixed shopview not user game libraries ([e705fa1](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/e705fa1ad8050639bc7d300d3afedd46ad99937b))
+- fixed shopview not user game libraries ([e705fa1](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/e705fa1ad8050639bc7d300d3afedd46ad99937b))
 
 ## [1.23.0](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/compare/v1.22.0...v1.23.0) (2024-06-18)
 
-
 ### Features
 
-* filtre sur les games si l'utilisateur l'as deja acheter ne pas afficher ([681a872](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/681a872f7979f670faa9897916ab049cab21715e))
-* modify lang fr to en and modify message account active in popup ([e3796f7](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/e3796f7f432a33de744bde4ea3e57c50ad4ce73d))
-
+- filtre sur les games si l'utilisateur l'as deja acheter ne pas afficher ([681a872](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/681a872f7979f670faa9897916ab049cab21715e))
+- modify lang fr to en and modify message account active in popup ([e3796f7](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/e3796f7f432a33de744bde4ea3e57c50ad4ce73d))
 
 ### Bug Fixes
 
-* fixed create product for product categories not selected id ([9a1b199](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/9a1b199ed25bee9ca74c6839202d4844d1cf6dce))
-
+- fixed create product for product categories not selected id ([9a1b199](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/9a1b199ed25bee9ca74c6839202d4844d1cf6dce))
 
 ### Performance Improvements
 
-* improvement validate account ([0d8611e](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/0d8611e6646e1f033d20b003efa14a50db0e3be4))
+- improvement validate account ([0d8611e](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/0d8611e6646e1f033d20b003efa14a50db0e3be4))
 
 ## [1.22.0](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/compare/v1.21.0...v1.22.0) (2024-05-21)
 
-
 ### Features
 
-* modify middleware in route dashboard for different roles ([4d562af](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/4d562af0510057f814247e2ca79524eb397c8f73))
+- modify middleware in route dashboard for different roles ([4d562af](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/4d562af0510057f814247e2ca79524eb397c8f73))
 
 ## [1.21.0](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/compare/v1.20.2...v1.21.0) (2024-05-20)
 
-
 ### Features
 
-* add sitemap.xml and remove sitemap.xml in .gitignore ([16393b8](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/16393b8e3ebb0ea9d0bd4b4e1275c4337090feed))
-* removed not used in gitignore ([119c9b6](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/119c9b6967127e491c5c7872ccc8eb33f47ea190))
+- add sitemap.xml and remove sitemap.xml in .gitignore ([16393b8](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/16393b8e3ebb0ea9d0bd4b4e1275c4337090feed))
+- removed not used in gitignore ([119c9b6](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/119c9b6967127e491c5c7872ccc8eb33f47ea190))
 
 ## [1.20.2](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/compare/v1.20.1...v1.20.2) (2024-05-20)
 
-
 ### Bug Fixes
 
-* fixed test ([9aa57d0](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/9aa57d0f6d2ec747547140a754c1f15d88fb5698))
+- fixed test ([9aa57d0](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/9aa57d0f6d2ec747547140a754c1f15d88fb5698))
 
 ## [1.20.1](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/compare/v1.20.0...v1.20.1) (2024-05-20)
 
-
 ### Bug Fixes
 
-* fixed for safari iOS and macOS style ([ed7b70b](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/ed7b70bff293a6c02d5e30976cbc218c9363ac94))
+- fixed for safari iOS and macOS style ([ed7b70b](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/ed7b70bff293a6c02d5e30976cbc218c9363ac94))
 
 ## [1.20.0](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/compare/v1.19.0...v1.20.0) (2024-05-20)
 
-
 ### Features
 
-* add new middleware for route /maintenance ([c6b5a9f](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/c6b5a9f694a1daa7e36d293f2b50db18963780fe))
-* add title and description in page support view ([64b6645](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/64b66456b5d530826f94a0e108fd12839591086b))
-* add title for page support client ([b23108b](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/b23108bba8fe24be2afbeaf37296402844cfa9c2))
+- add new middleware for route /maintenance ([c6b5a9f](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/c6b5a9f694a1daa7e36d293f2b50db18963780fe))
+- add title and description in page support view ([64b6645](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/64b66456b5d530826f94a0e108fd12839591086b))
+- add title for page support client ([b23108b](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/commit/b23108bba8fe24be2afbeaf37296402844cfa9c2))
 
 ## [1.19.0](https://github.com/corentin35000/Crzgames_WebSite_FrontEnd/compare/v1.18.1...v1.19.0) (2024-05-15)
 

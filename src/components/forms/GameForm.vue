@@ -152,7 +152,10 @@
           </button>
         </div>
 
-        <div v-if="props.game.binaries.length === 0" class="rounded-md border border-zinc-700 p-3 text-sm text-zinc-300">
+        <div
+          v-if="props.game.binaries.length === 0"
+          class="rounded-md border border-zinc-700 p-3 text-sm text-zinc-300"
+        >
           No binaries configured. Add at least one binary path and platform.
         </div>
 
@@ -676,10 +679,12 @@ const removeBinary = (index: number): void => {
 }
 
 const getBinaryPlatformOption = (platformId: number): SelectOption => {
-  return platformSelectOptions.value.find((option) => Number(option.value) === platformId) || {
-    label: 'No platform',
-    value: -1,
-  }
+  return (
+    platformSelectOptions.value.find((option) => Number(option.value) === platformId) || {
+      label: 'No platform',
+      value: -1,
+    }
+  )
 }
 
 const addGameMedia = (): void => {

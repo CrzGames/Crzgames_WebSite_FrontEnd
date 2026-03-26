@@ -5,18 +5,21 @@
         <!-- Navigation de retour -->
         <div class="flex items-center gap-x-2 text-sm font-medium">
           <CrzIcon :width="17" :height="17" mode="stroke" name="chevron-left" color="text-gray-400" />
-          <CrzLink to="/" class="flex items-center gap-x-2 text-yellow-400 hover:text-yellow-300 transition-colors duration-200">
+          <CrzLink
+            to="/"
+            class="flex items-center gap-x-2 text-yellow-400 transition-colors duration-200 hover:text-yellow-300"
+          >
             <span>Home</span>
           </CrzLink>
           <span class="text-gray-400">/</span>
-          <CrzLink to="/news" class="text-yellow-400 hover:text-yellow-300 transition-colors duration-200">
+          <CrzLink to="/news" class="text-yellow-400 transition-colors duration-200 hover:text-yellow-300">
             All news
           </CrzLink>
           <span class="text-gray-400">/</span>
           <CrzLink
             v-if="gameChangeLog.game.title"
             :to="`/news/${gameChangeLog.game.title}`"
-            class="flex items-center gap-x-2 text-yellow-400 hover:text-yellow-300 transition-colors duration-200"
+            class="flex items-center gap-x-2 text-yellow-400 transition-colors duration-200 hover:text-yellow-300"
           >
             <span>{{ gameChangeLog.game.title }} news</span>
           </CrzLink>
@@ -24,12 +27,12 @@
         </div>
 
         <!-- Titre principal -->
-        <h2 class="text-4xl font-extrabold tracking-tight lg:text-5xl text-white">
+        <h2 class="text-4xl font-extrabold tracking-tight text-white lg:text-5xl">
           {{ gameChangeLog.game.title }} - ChangeLog
         </h2>
 
         <!-- Sous-titre avec version et date -->
-        <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-x-6">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-x-6">
           <div class="flex items-center gap-x-2" v-if="gameChangeLog.version">
             <span class="text-sm font-medium text-gray-400">Version:</span>
             <CrzBadge variant="yellow" size="sm" class="flex items-center justify-center gap-x-1 !leading-none">
@@ -39,10 +42,7 @@
           <div class="flex items-center gap-x-2">
             <CrzIcon :width="16" :height="16" mode="stroke" name="calendar" color="text-gray-400" />
             <span class="text-sm font-medium text-gray-400">Release Date:</span>
-            <p
-              v-if="releaseDateValue"
-              class="text-sm font-medium text-gray-300"
-            >
+            <p v-if="releaseDateValue" class="text-sm font-medium text-gray-300">
               {{ dateToStr(releaseDateValue) }}
             </p>
           </div>
@@ -57,7 +57,7 @@
           <div
             v-if="gameChangeLog.content"
             v-html="gameChangeLog.content"
-            class="prose prose-invert prose-sm max-w-full max-h-[500px] text-gray-300 leading-relaxed bg-gray-800/50 p-6 rounded-lg border border-gray-700 shadow-lg overflow-y-auto overflow-x-auto break-words [&_img]:max-w-full [&_img]:h-auto [&_video]:max-w-full [&_video]:h-auto [&_table]:max-w-full [&_table]:overflow-x-auto [&_pre]:whitespace-pre-wrap [&_pre]:overflow-x-auto"
+            class="prose prose-invert prose-sm max-h-[500px] max-w-full overflow-x-auto overflow-y-auto break-words rounded-lg border border-gray-700 bg-gray-800/50 p-6 leading-relaxed text-gray-300 shadow-lg [&_img]:h-auto [&_img]:max-w-full [&_pre]:overflow-x-auto [&_pre]:whitespace-pre-wrap [&_table]:max-w-full [&_table]:overflow-x-auto [&_video]:h-auto [&_video]:max-w-full"
           />
         </div>
       </div>
@@ -115,9 +115,7 @@ const gameChangeLog: Ref<GameChangeLogModel | null> = ref(null)
  * et legacy snake_case (`release_date`).
  */
 const releaseDateValue = computed((): string | null => {
-  const raw: unknown =
-    (gameChangeLog.value as any)?.releaseDate ??
-    (gameChangeLog.value as any)?.release_date
+  const raw: unknown = (gameChangeLog.value as any)?.releaseDate ?? (gameChangeLog.value as any)?.release_date
 
   if (typeof raw === 'string' && raw.trim().length > 0) {
     return raw

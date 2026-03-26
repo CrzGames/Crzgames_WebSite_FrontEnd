@@ -68,7 +68,7 @@ const handleSubmit: () => Promise<void> = async (): Promise<void> => {
   }
 }
 
-/** 
+/**
  * Fonction pour mettre à jour le nom du serveur de jeu lors de la saisie
  * @param {string} value - Le nouveau nom du serveur de jeu
  * @returns {void}

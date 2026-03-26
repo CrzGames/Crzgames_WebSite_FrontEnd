@@ -22,9 +22,7 @@
         {{ dateToStr(item.created_at) }}
       </template>
 
-      <template #total_price="{ item }"> 
-        {{ item.total_price.toFixed(2) }} €
-      </template>
+      <template #total_price="{ item }"> {{ item.total_price.toFixed(2) }} € </template>
 
       <template #actions="{ item }">
         <CrzButton @click="openOrderDetails(item.id)">

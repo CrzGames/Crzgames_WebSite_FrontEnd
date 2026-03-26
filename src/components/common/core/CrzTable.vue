@@ -185,7 +185,7 @@ const hasSlot = (name: string | number): boolean => {
   return !!slots[name]
 }
 
-const getValueWithPath = <T>(item: T, path: string) => {
+const getValueWithPath = <T,>(item: T, path: string) => {
   let value: any = item
   const keys = path.split('.')
   for (const key of keys) {

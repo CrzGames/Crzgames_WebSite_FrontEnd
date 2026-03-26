@@ -59,7 +59,7 @@ const focused: Ref<boolean> = ref(false)
  * @param {string} event - Le nom de l'événement à émettre
  * @param {...any} args - Les arguments à passer à l'événement
  */
-const emit: (event: "input", ...args: any[]) => void = defineEmits(['input'])
+const emit: (event: 'input', ...args: any[]) => void = defineEmits(['input'])
 
 /* HOOKS */
 /**

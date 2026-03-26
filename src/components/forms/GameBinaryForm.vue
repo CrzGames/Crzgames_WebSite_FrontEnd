@@ -149,12 +149,14 @@ const binaryGamePlatform: ComputedRef<BinaryGamePlatform> = computed((): BinaryG
   if (!props.gamePlatforms?.length) {
     return {
       value: -1,
-      label: 'No platform'
+      label: 'No platform',
     } as BinaryGamePlatform
   }
 
   // Récupère la plateforme de jeu du binaire
-  const gamePlatform: GamePlatformModel = props.gamePlatforms.find((gamePlatform: GamePlatformModel): boolean => gamePlatform.id === platformId)
+  const gamePlatform: GamePlatformModel = props.gamePlatforms.find(
+    (gamePlatform: GamePlatformModel): boolean => gamePlatform.id === platformId,
+  )
   if (!gamePlatform) {
     return {
       label: props.gamePlatforms[0].name,

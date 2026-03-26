@@ -9,8 +9,8 @@
 
     <!-- Afficher un effet hamburger lorsque le menu est fermé -->
     <div v-else class="flex h-6 w-6 flex-col justify-center">
-      <span class="h-0.5 w-full rounded-2xl bg-white mb-1.5" />
-      <span class="h-0.5 w-full rounded-2xl bg-white mb-1.5" />
+      <span class="mb-1.5 h-0.5 w-full rounded-2xl bg-white" />
+      <span class="mb-1.5 h-0.5 w-full rounded-2xl bg-white" />
       <span class="h-0.5 w-full rounded-2xl bg-white" />
     </div>
   </button>

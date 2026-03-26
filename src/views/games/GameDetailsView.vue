@@ -1,13 +1,13 @@
 <template>
   <div v-if="game" class="relative">
-    <video-background v-if="game.trailerFile" :video="game.trailerFile" :key="game.trailerFile.url" />
-
     <section class="px-3 pb-12 pt-8 sm:px-5 md:px-8 md:pb-16 md:pt-12">
       <div class="mx-auto flex w-full max-w-7xl flex-col gap-6 md:gap-8">
         <header
           class="relative overflow-hidden rounded-2xl border border-zinc-700/70 bg-gradient-to-r from-zinc-900/90 via-zinc-900/75 to-zinc-900/45 shadow-2xl"
         >
-          <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(245,158,11,0.22),transparent_52%)]" />
+          <div
+            class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(245,158,11,0.22),transparent_52%)]"
+          />
           <div class="relative p-5 sm:p-6 md:p-8">
             <p class="text-xs font-medium uppercase tracking-[0.24em] text-zinc-400">Game Details</p>
 
@@ -32,7 +32,11 @@
             <CrzPlatformsIcons :platforms="game.gamePlatform" class="mt-5 justify-start" />
 
             <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
-              <div v-for="fact in gameFacts" :key="fact.label" class="rounded-lg border border-zinc-700 bg-zinc-900/75 p-4">
+              <div
+                v-for="fact in gameFacts"
+                :key="fact.label"
+                class="rounded-lg border border-zinc-700 bg-zinc-900/75 p-4"
+              >
                 <p class="text-xs uppercase tracking-wide text-zinc-400">{{ fact.label }}</p>
                 <p class="mt-1 text-sm font-semibold text-white">{{ fact.value }}</p>
               </div>
@@ -56,7 +60,10 @@
 
           <article class="rounded-2xl border border-zinc-700 bg-zinc-900/75 p-5 sm:p-6">
             <h2 class="mb-4 font-serif text-2xl font-semibold text-white">About This Game</h2>
-            <div class="prose prose-invert max-w-none prose-headings:text-zinc-100 prose-p:text-zinc-200" v-html="game.description" />
+            <div
+              class="prose prose-invert prose-headings:text-zinc-100 prose-p:text-zinc-200 max-w-none"
+              v-html="game.description"
+            />
           </article>
         </div>
 
@@ -80,7 +87,9 @@
                 {{ game.gameConfigurationMinimal.gpuNvidia }} / {{ game.gameConfigurationMinimal.gpuAmd }}
               </p>
               <p><span class="font-semibold text-zinc-100">RAM:</span> {{ game.gameConfigurationMinimal.ram }}</p>
-              <p><span class="font-semibold text-zinc-100">Storage:</span> {{ game.gameConfigurationMinimal.storage }}</p>
+              <p>
+                <span class="font-semibold text-zinc-100">Storage:</span> {{ game.gameConfigurationMinimal.storage }}
+              </p>
               <p>
                 <span class="font-semibold text-zinc-100">Internet:</span>
                 {{ formatInternetRequirement(game.gameConfigurationMinimal.internet) }}
@@ -176,7 +185,9 @@
             <div class="rounded-xl border border-zinc-700 bg-zinc-950/85 p-3">
               <p class="mb-3 text-xs uppercase tracking-[0.2em] text-zinc-400">All Media</p>
 
-              <div class="flex gap-3 overflow-x-auto pb-1 xl:max-h-[420px] xl:flex-col xl:overflow-y-auto xl:overflow-x-hidden">
+              <div
+                class="flex gap-3 overflow-x-auto pb-1 xl:max-h-[420px] xl:flex-col xl:overflow-y-auto xl:overflow-x-hidden"
+              >
                 <button
                   v-for="(media, index) in gameMediaItems"
                   :key="`media-thumb-${media.id}`"
@@ -185,7 +196,11 @@
                   @click="setSelectedMediaIndex(index)"
                 >
                   <div
-                    :class="index === selectedMediaIndex ? 'border-amber-400 ring-1 ring-amber-400/40' : 'border-zinc-700 group-hover:border-zinc-500'"
+                    :class="
+                      index === selectedMediaIndex
+                        ? 'border-amber-400 ring-1 ring-amber-400/40'
+                        : 'border-zinc-700 group-hover:border-zinc-500'
+                    "
                     class="h-20 w-36 overflow-hidden rounded-md border bg-black transition xl:h-24 xl:w-full"
                   >
                     <video
@@ -233,7 +248,9 @@
           </div>
 
           <div class="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_220px]">
-            <div class="flex min-h-0 items-center justify-center overflow-hidden rounded-xl border border-zinc-700 bg-black">
+            <div
+              class="flex min-h-0 items-center justify-center overflow-hidden rounded-xl border border-zinc-700 bg-black"
+            >
               <video
                 v-if="isVideoMedia(selectedMediaUrl)"
                 controls
@@ -242,7 +259,12 @@
                 class="max-h-full w-full object-contain"
                 :src="selectedMediaUrl"
               />
-              <img v-else :src="selectedMediaUrl" :alt="`${game.title} media full view`" class="max-h-full w-full object-contain" />
+              <img
+                v-else
+                :src="selectedMediaUrl"
+                :alt="`${game.title} media full view`"
+                class="max-h-full w-full object-contain"
+              />
             </div>
 
             <div class="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden">
@@ -250,7 +272,11 @@
                 v-for="(media, index) in gameMediaItems"
                 :key="`media-lightbox-${media.id}`"
                 type="button"
-                :class="index === selectedMediaIndex ? 'border-amber-400 ring-1 ring-amber-400/40' : 'border-zinc-700 hover:border-zinc-500'"
+                :class="
+                  index === selectedMediaIndex
+                    ? 'border-amber-400 ring-1 ring-amber-400/40'
+                    : 'border-zinc-700 hover:border-zinc-500'
+                "
                 class="h-20 w-36 shrink-0 overflow-hidden rounded-md border bg-black transition lg:h-20 lg:w-full"
                 @click="setSelectedMediaIndex(index)"
               >
@@ -262,7 +288,12 @@
                   class="h-full w-full object-cover"
                   :src="media.file?.url"
                 />
-                <img v-else :src="media.file?.url" :alt="`${game.title} thumbnail`" class="h-full w-full object-cover" />
+                <img
+                  v-else
+                  :src="media.file?.url"
+                  :alt="`${game.title} thumbnail`"
+                  class="h-full w-full object-cover"
+                />
               </button>
             </div>
           </div>
@@ -283,7 +314,6 @@ import GameModel from '@/core/models/GameModel'
 import type { GameMediaModel } from '@/core/models/GameModel'
 import { useRoute } from 'vue-router'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
-import VideoBackground from '@/components/video/VideoBackground.vue'
 import CrzPlatformsIcons from '@/components/common/ui/CrzPlatformsIcons.vue'
 import CrzGameCard from '@/components/common/cards/CrzGameCard.vue'
 import DownloadLauncherSection from '@/components/sections/DownloadLauncherSection.vue'

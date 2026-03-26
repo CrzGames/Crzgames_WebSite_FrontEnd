@@ -7,16 +7,16 @@
     <div class="flex justify-center">
       <div class="w-[80%] sm:max-w-[700px]">
         <!-- La dernière version du launcher -->
-        <p class="text-2xl font-bold leading-7 text-white mb-8">Latest release: {{ latestVersionLauncher }}</p>
+        <p class="mb-8 text-2xl font-bold leading-7 text-white">Latest release: {{ latestVersionLauncher }}</p>
 
         <!-- Section Windows -->
         <div class="mb-12">
-          <div class="flex items-center gap-4 mb-6">
+          <div class="mb-6 flex items-center gap-4">
             <h2 class="text-3xl font-semibold text-white">Windows</h2>
-            <div class="flex-1 h-1 bg-yellow-500"></div>
+            <div class="h-1 flex-1 bg-yellow-500"></div>
           </div>
           <DownloadLauncher
-            v-for="(download, index) in downloads.filter(d => d.icon === 'windows')"
+            v-for="(download, index) in downloads.filter((d) => d.icon === 'windows')"
             :key="download.title"
             :icon="download.icon"
             :title="download.title"
@@ -29,12 +29,12 @@
 
         <!-- Section macOS -->
         <div class="mb-12">
-          <div class="flex items-center gap-4 mb-6">
+          <div class="mb-6 flex items-center gap-4">
             <h2 class="text-3xl font-semibold text-white">macOS</h2>
-            <div class="flex-1 h-1 bg-yellow-500"></div>
+            <div class="h-1 flex-1 bg-yellow-500"></div>
           </div>
           <DownloadLauncher
-            v-for="(download, index) in downloads.filter(d => d.icon === 'apple')"
+            v-for="(download, index) in downloads.filter((d) => d.icon === 'apple')"
             :key="download.title"
             :icon="download.icon"
             :title="download.title"
@@ -47,12 +47,12 @@
 
         <!-- Section Linux -->
         <div class="mb-12">
-          <div class="flex items-center gap-4 mb-6">
+          <div class="mb-6 flex items-center gap-4">
             <h2 class="text-3xl font-semibold text-white">Linux</h2>
-            <div class="flex-1 h-1 bg-yellow-500"></div>
+            <div class="h-1 flex-1 bg-yellow-500"></div>
           </div>
           <DownloadLauncher
-            v-for="(download, index) in downloads.filter(d => d.icon === 'linux')"
+            v-for="(download, index) in downloads.filter((d) => d.icon === 'linux')"
             :key="download.title"
             :icon="download.icon"
             :title="download.title"

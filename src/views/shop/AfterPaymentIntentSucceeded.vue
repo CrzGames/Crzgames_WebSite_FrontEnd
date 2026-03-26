@@ -57,7 +57,7 @@ const cartStore: any = useCartStore()
  */
 onMounted((): void => {
   /**
-   * Supprime le panier après le paiement 
+   * Supprime le panier après le paiement
    * et supprime du localStorage
    */
   cartStore.clearCart()

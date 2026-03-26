@@ -3,11 +3,14 @@
     <!-- Navigation de retour -->
     <div class="flex items-center gap-x-2 text-sm font-medium">
       <CrzIcon :width="17" :height="17" mode="stroke" name="chevron-left" color="text-gray-400" />
-      <CrzLink to="/" class="flex items-center gap-x-2 text-yellow-400 hover:text-yellow-300 transition-colors duration-200">
+      <CrzLink
+        to="/"
+        class="flex items-center gap-x-2 text-yellow-400 transition-colors duration-200 hover:text-yellow-300"
+      >
         <span>Home</span>
       </CrzLink>
       <span class="text-gray-400">/</span>
-      <CrzLink to="/news" class="text-yellow-400 hover:text-yellow-300 transition-colors duration-200">
+      <CrzLink to="/news" class="text-yellow-400 transition-colors duration-200 hover:text-yellow-300">
         All news
       </CrzLink>
       <span class="text-gray-400">/</span>

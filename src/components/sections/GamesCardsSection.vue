@@ -116,7 +116,11 @@ const getPlatformNames = (game: any): string[] => {
   }
 
   return platforms
-    .map((platform: any) => String(platform?.name ?? '').toLowerCase().trim())
+    .map((platform: any) =>
+      String(platform?.name ?? '')
+        .toLowerCase()
+        .trim(),
+    )
     .filter((name: string) => name.length > 0)
 }
 

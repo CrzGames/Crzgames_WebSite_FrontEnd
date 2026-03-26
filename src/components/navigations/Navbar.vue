@@ -6,11 +6,7 @@
       class="inset-x-4 z-20 mx-auto my-0 box-border flex flex-row items-center justify-between gap-4 border-b border-zinc-500 bg-blue-700 p-3 backdrop-blur-[20px] transition-all duration-300 ease-in-out md:flex-col lg:h-[72px] lg:flex-row lg:gap-0"
     >
       <!-- Menu Burger pour la navigation mobile / tablette (en dessous de 1024px) -->
-      <MenuBurger
-        class="block lg:hidden"
-        :open="openNavigationDrawer"
-        @update:open="openNavigationDrawer = $event"
-      />
+      <MenuBurger class="block lg:hidden" :open="openNavigationDrawer" @update:open="openNavigationDrawer = $event" />
 
       <!-- Logo clickable, permet de revenir à la page d'accueil -->
       <div class="flex flex-1 items-center justify-center">
@@ -18,9 +14,7 @@
       </div>
 
       <!-- Les boutons de navigation, tout ce qui est à droite du logo -->
-      <div
-        class="hidden w-full flex-wrap items-center justify-between gap-4 lg:flex lg:justify-end"
-      >
+      <div class="hidden w-full flex-wrap items-center justify-between gap-4 lg:flex lg:justify-end">
         <div class="flex items-center gap-4">
           <!-- Boutton menu déroulant pour les jeux -->
           <div @mouseenter="openGamesMenu" @mouseleave="delayedMouseLeave('gamesMenu')" class="relative">
@@ -38,7 +32,7 @@
               class="absolute left-0 top-[58px] h-fit w-auto rounded-lg bg-gray-700"
               id="menu-games"
             >
-              <div class="p-3 text-base font-medium max-h-[400px] overflow-y-auto">
+              <div class="max-h-[400px] overflow-y-auto p-3 text-base font-medium">
                 <template v-for="game in sortedGames">
                   <NavBarItem v-if="game" :key="game.id" :to="`/game/${game.title}`" @click="onClickLink">
                     {{ game.title }}
@@ -146,10 +140,7 @@
 
     <!-- Navigation qui s'affiche sur mobile / tablette (en dessous de 1024px) -->
     <div
-      :class="[
-        openNavigationDrawer ? 'translate-x-0' : '-translate-x-full',
-        openNavigationDrawer ? 'z-50' : 'z-10'
-      ]"
+      :class="[openNavigationDrawer ? 'translate-x-0' : '-translate-x-full', openNavigationDrawer ? 'z-50' : 'z-10']"
       class="fixed top-0 block h-screen w-[510px] max-w-full overflow-y-auto bg-blue-900 backdrop-blur-[20px] transition-transform duration-300 ease-in-out lg:hidden"
     >
       <div class="sticky top-0 z-50 bg-blue-900">
@@ -186,9 +177,15 @@
               class="h-fit w-auto rounded-lg"
               id="menu-games"
             >
-              <div class="grid gap-2 text-lg font-medium pl-5 max-h-[250px] overflow-y-auto">
+              <div class="grid max-h-[250px] gap-2 overflow-y-auto pl-5 text-lg font-medium">
                 <template v-for="game in sortedGames">
-                  <NavBarItem class="text-lg" v-if="game" :key="game.id" :to="`/game/${game.title}`" @click="onClickLink">
+                  <NavBarItem
+                    class="text-lg"
+                    v-if="game"
+                    :key="game.id"
+                    :to="`/game/${game.title}`"
+                    @click="onClickLink"
+                  >
                     {{ game.title }}
                   </NavBarItem>
                 </template>
@@ -238,7 +235,7 @@
               class="h-fit w-auto rounded-lg"
               id="menu-account"
             >
-              <div class="grid gap-2 text-lg font-medium pl-5">
+              <div class="grid gap-2 pl-5 text-lg font-medium">
                 <!-- Si l'utilisateur n'est pas connecté, affiche les boutons Login -->
                 <NavBarItem v-if="!userIsConnected" to="/login" @click="onClickLink">
                   <CrzIcon name="log-in" mode="stroke" :width="20" :height="20" />
@@ -284,7 +281,7 @@
         </li>
 
         <!-- Boutton pour aller sur la page de téléchargement du launcher -->
-        <li class="ml-2 select-none transition-all duration-200 ease-in-out w-fit">
+        <li class="ml-2 w-fit select-none transition-all duration-200 ease-in-out">
           <CrzButton size="md" to="/download-launcher" @click="onClickLink">
             <span class="flex items-center gap-2">
               <CrzIcon name="download" mode="stroke" :width="20" :height="20" />

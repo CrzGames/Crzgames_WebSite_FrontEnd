@@ -178,7 +178,7 @@ const goToCheckoutPage: () => void = (): void => {
     notify.error('Your cart is empty')
     return
   }
-  
+
   router.push({ name: 'shop-checkout' })
 }
 </script>

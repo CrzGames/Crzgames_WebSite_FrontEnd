@@ -1,8 +1,6 @@
 <template>
   <span
-    :class="`inline-flex w-fit items-center gap-1.5
-    ${props.close ? 'py-1 pl-3 pr-1' : padding}
-    rounded-full text-xs font-medium ${bgColor} ${textColor}`"
+    :class="`inline-flex w-fit items-center gap-1.5 ${props.close ? 'py-1 pl-3 pr-1' : padding} rounded-full text-xs font-medium ${bgColor} ${textColor}`"
   >
     <slot />
 

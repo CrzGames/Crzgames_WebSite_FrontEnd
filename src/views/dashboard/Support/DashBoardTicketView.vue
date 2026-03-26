@@ -63,12 +63,12 @@ setMeta({
 onMounted(async (): Promise<void> => {
   /**
    * Récupére la liste des catégories des tickets et des statuts des tickets
-  */
+   */
   await ticketStore.getTicketCategoriesAndStatuses()
 
   /**
    * Charge le ticket
-  */
+   */
   await loadTicket()
 })
 

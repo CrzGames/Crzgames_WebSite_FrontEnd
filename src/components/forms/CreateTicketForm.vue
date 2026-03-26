@@ -69,7 +69,7 @@ const router: Router = useRouter()
  * Les props du composant
  * @type {object} Props
  * @property {TicketCategoryModel[]} ticketCategories - Les catégories de tickets
-*/
+ */
 type Props = {
   ticketCategories: TicketCategoryModel[]
 }

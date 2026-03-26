@@ -164,6 +164,6 @@ watch(
   () => props.gameChangeLog.content,
   (newContent: string): void => {
     localContent.value = newContent || ''
-  }
+  },
 )
 </script>

@@ -2,7 +2,7 @@
   <li class="flex max-w-2xl justify-start gap-x-2 sm:gap-x-4">
     <!-- Si le message provient du support, on affiche une photo de support -->
     <CrzAvatar :photo="isSupport ? supportPhoto : undefined" :name="user.username" />
-    
+
     <div class="grow space-y-3">
       <!-- Card -->
       <div

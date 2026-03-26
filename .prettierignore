@@ -7,3 +7,4 @@ docs/**
 /vitest/unit/test-reports/
 /cypress/e2e/test-reports/
 .gitignore
+k8s/**

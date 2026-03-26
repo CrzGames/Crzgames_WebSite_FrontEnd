@@ -82,6 +82,10 @@ export const useAuthStore = defineStore('authStore', {
         })
       } catch (e) {
         console.error(e)
+        const apiErrorMessage: string = getApiErrorMessage(e, '')
+        if (apiErrorMessage === 'Account is not active') {
+          throw e
+        }
         notify.error('Failed to sign in')
         throw e
       }

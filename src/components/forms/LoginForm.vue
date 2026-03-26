@@ -53,12 +53,15 @@ const login: () => Promise<void> = async (): Promise<void> => {
   try {
     await useAuthStore().signIn(values.value)
   } catch (error: any) {
-    if (
-      error.response &&
-      error.response.data &&
-      typeof error.response.data === 'string' &&
-      error.response.data === 'Account is not active'
-    ) {
+    const errorData: unknown = error?.response?.data
+    const errorMessage: string =
+      typeof errorData === 'string'
+        ? errorData
+        : errorData && typeof errorData === 'object' && 'message' in errorData
+          ? String(errorData.message || '')
+          : ''
+
+    if (errorMessage === 'Account is not active') {
       showModal.value = true
     } else {
       console.error('Unexpected error:', error)

@@ -6,7 +6,6 @@ metadata:
   labels:
     app: prod-crzgames-website-frontend
 spec:
-  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -28,10 +27,10 @@ spec:
             - containerPort: 80
           resources:
             requests:
-              cpu: '100m'
-              memory: '100Mi'
+              cpu: '20m'
+              memory: '40Mi'
             limits:
               cpu: '200m'
-              memory: '200Mi'
+              memory: '256Mi'
       imagePullSecrets:
         - name: regcred

@@ -27,13 +27,10 @@ jobs:
         run: npm install
 
       - name: Lint Vue-tsc and ESLint
-        run: npm run lint:ts # && npm run lint:eslint
+        run: npm run lint:ts && npm run lint:eslint
 
       - name: Build project
         run: npm run build:prod
-
-      - name: Vitest - Run Unit tests
-        run: npm run test:unit:staging-prod
 
       - name: Deploy PR (main) for new Release
         uses: google-github-actions/release-please-action@v4

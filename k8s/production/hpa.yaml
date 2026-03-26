@@ -8,6 +8,6 @@ spec:
     apiVersion: apps/v1
     kind: Deployment
     name: prod-crzgames-website-frontend-deployment
-  minReplicas: 3
-  maxReplicas: 15
-  targetCPUUtilizationPercentage: 50
+  minReplicas: 2
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 85

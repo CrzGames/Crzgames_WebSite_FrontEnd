@@ -43,6 +43,7 @@ export const useUserStore = defineStore('userStore', {
         await UserService.updateUser(user.id, user)
       } catch (error) {
         await this.manageError(error as AxiosError)
+        throw error
       }
     },
 

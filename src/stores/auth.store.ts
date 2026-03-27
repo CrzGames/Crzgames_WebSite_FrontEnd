@@ -99,7 +99,11 @@ export const useAuthStore = defineStore('authStore', {
         })
       } catch (e) {
         console.error(e)
-        notify.error('Failed to sign up')
+        const validationErrors: unknown = (e as any)?.response?.data?.errors
+        const hasValidationErrors: boolean = Array.isArray(validationErrors) && validationErrors.length > 0
+        if (!hasValidationErrors) {
+          notify.error('Failed to sign up')
+        }
         throw e
       }
     },

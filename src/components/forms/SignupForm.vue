@@ -84,6 +84,14 @@
       @ok="showModal = false"
       @cancel="showModal = false"
     />
+    <CrzConfirmModal
+      :show="showSignupValidationModal"
+      :title="signupValidationModalTitle"
+      :message="signupValidationModalMessage"
+      @update:show="showSignupValidationModal = $event"
+      @ok="showSignupValidationModal = false"
+      @cancel="showSignupValidationModal = false"
+    />
   </Form>
 </template>
 
@@ -109,6 +117,11 @@ type SignUp = {
   acceptedCGU: boolean
   acceptedCGV: boolean
 }
+type ApiValidationError = {
+  message?: string
+  rule?: string
+  field?: string
+}
 
 /* REFS */
 const values: Ref<SignUp> = ref({
@@ -124,6 +137,11 @@ const values: Ref<SignUp> = ref({
 const buttonLoading: Ref<boolean> = ref(false)
 const formErrors: Ref<{ [key: string]: string }> = ref({})
 const showModal: Ref<boolean> = ref(false)
+const showSignupValidationModal: Ref<boolean> = ref(false)
+const signupValidationModalTitle: Ref<string> = ref('Signup error')
+const signupValidationModalMessage: Ref<string> = ref(
+  'Your signup request contains invalid data. Please review the highlighted fields and try again.',
+)
 
 /* METHODS */
 const updateCheckboxCGU: (checked: boolean) => void = (checked: boolean): void => {
@@ -135,8 +153,81 @@ const updateCheckboxCGV: (checked: boolean) => void = (checked: boolean): void =
 
 const clearError: (fieldName: string) => void = (fieldName: string): void => {
   if (formErrors.value[fieldName]) {
-    formErrors.value[fieldName] = ''
+    delete formErrors.value[fieldName]
   }
+}
+
+const isUniqueRule: (rule?: string) => boolean = (rule?: string): boolean =>
+  rule === 'unique' || rule === 'database.unique'
+
+const getValidationErrors: (error: any) => ApiValidationError[] = (error: any): ApiValidationError[] => {
+  const errors: unknown = error?.response?.data?.errors
+  return Array.isArray(errors) ? (errors as ApiValidationError[]) : []
+}
+
+const openUniqueConstraintModal: (hasEmailConflict: boolean, hasUsernameConflict: boolean) => void = (
+  hasEmailConflict: boolean,
+  hasUsernameConflict: boolean,
+): void => {
+  if (hasEmailConflict && hasUsernameConflict) {
+    signupValidationModalTitle.value = 'Username and email already used'
+    signupValidationModalMessage.value =
+      'This username and this email are already associated with existing accounts. Please choose both a different username and a different email.'
+    showSignupValidationModal.value = true
+    return
+  }
+
+  if (hasEmailConflict) {
+    signupValidationModalTitle.value = 'Email already used'
+    signupValidationModalMessage.value =
+      'This email address is already associated with an account. Please choose another email address.'
+    showSignupValidationModal.value = true
+    return
+  }
+
+  if (hasUsernameConflict) {
+    signupValidationModalTitle.value = 'Username already used'
+    signupValidationModalMessage.value =
+      'This username is already associated with an account. Please choose another username.'
+    showSignupValidationModal.value = true
+  }
+}
+
+const handleServerValidationErrors: (validationErrors: ApiValidationError[]) => void = (
+  validationErrors: ApiValidationError[],
+): void => {
+  let hasEmailConflict = false
+  let hasUsernameConflict = false
+
+  validationErrors.forEach((err: ApiValidationError) => {
+    if (err.field === 'email' && isUniqueRule(err.rule)) {
+      formErrors.value.email = 'This email is already used'
+      hasEmailConflict = true
+      return
+    }
+
+    if (err.field === 'username' && err.rule === 'maxLength') {
+      formErrors.value.username = 'The username is too long'
+      return
+    }
+
+    if (err.field === 'username' && err.rule === 'minLength') {
+      formErrors.value.username = 'The username is too short'
+      return
+    }
+
+    if (err.field === 'username' && isUniqueRule(err.rule)) {
+      formErrors.value.username = 'This username is already used'
+      hasUsernameConflict = true
+      return
+    }
+
+    if (err.field && err.message) {
+      formErrors.value[err.field] = err.message
+    }
+  })
+
+  openUniqueConstraintModal(hasEmailConflict, hasUsernameConflict)
 }
 
 /**
@@ -165,18 +256,10 @@ const signUp: () => Promise<void> = async (): Promise<void> => {
   try {
     await useAuthStore().signUp(values.value)
   } catch (error: any) {
-    if (error.response && error.response.data && error.response.data.errors) {
-      error.response.data.errors.forEach((err: any) => {
-        if (err.field === 'email' && err.rule === 'unique') {
-          formErrors.value[err.field] = 'Email already in use'
-        } else if (err.field === 'username' && err.rule === 'maxLength') {
-          formErrors.value[err.field] = 'The length of the username is too long'
-        } else if (err.field === 'username' && err.rule === 'minLength') {
-          formErrors.value[err.field] = 'The length of the username is too short'
-        } else if (err.field === 'username' && err.rule === 'unique') {
-          formErrors.value[err.field] = 'The username already exists'
-        }
-      })
+    const validationErrors: ApiValidationError[] = getValidationErrors(error)
+
+    if (validationErrors.length > 0) {
+      handleServerValidationErrors(validationErrors)
     } else {
       console.error('Unexpected error:', error)
     }

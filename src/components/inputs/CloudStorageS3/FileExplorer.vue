@@ -342,6 +342,9 @@
             >
               {{ fileStatus.status }}
             </div>
+            <div v-if="fileStatus.errorMessage" class="text-xs text-red-500">
+              {{ fileStatus.errorMessage }}
+            </div>
             <hr class="my-3" />
           </div>
         </div>
@@ -454,7 +457,24 @@ const knownExtensions: string[] = [
 
 /* LOADER UPLOAD FILE/FOLD */
 const isLoadingUpload: Ref<boolean> = ref(false)
-const uploadStatusList: Ref<Array<{ filename: string; percentage: number; status: string }>> = ref([])
+const uploadStatusList: Ref<
+  Array<{ filename: string; percentage: number; status: string; errorMessage?: string }>
+> = ref([])
+
+type UploadItem = {
+  file: File
+  relativePath: string
+}
+
+type UploadResult = {
+  success: boolean
+  statusCode?: number
+  errorMessage?: string
+}
+
+const MAX_PARALLEL_UPLOADS: number = 2
+const MAX_UPLOAD_RETRIES: number = 2
+const RETRYABLE_STATUS_CODES: Set<number> = new Set([408, 425, 429, 500, 502, 503, 504])
 
 /* SEARCH BAR */
 const searchQuery: Ref<string> = ref('')
@@ -1005,14 +1025,122 @@ const openFolderInput = (): void => {
   if (folderInput.value !== null) folderInput.value.click()
 }
 
+const normalizeUploadPath = (path: string): string => {
+  return path.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
+}
+
+const buildUploadFullPath = (relativePath: string): string => {
+  const basePath: string = normalizeUploadPath(currentPath.value.join('/'))
+  const normalizedRelativePath: string = normalizeUploadPath(relativePath)
+
+  if (!basePath) {
+    return normalizedRelativePath
+  }
+
+  return `${basePath}/${normalizedRelativePath}`
+}
+
+const getErrorMessageFromResponse = (statusCode: number, responseText: string): string => {
+  const trimmedResponseText: string = responseText.trim()
+
+  if (statusCode === 413) {
+    return 'HTTP 413: file too large for the current upload limit'
+  }
+
+  if (statusCode === 401 || statusCode === 403) {
+    return `HTTP ${statusCode}: unauthorized upload request`
+  }
+
+  if (!trimmedResponseText) {
+    return `HTTP ${statusCode}`
+  }
+
+  try {
+    const parsedResponse = JSON.parse(trimmedResponseText) as Record<string, unknown>
+    const message: string | undefined =
+      (typeof parsedResponse.message === 'string' && parsedResponse.message) ||
+      (typeof parsedResponse.error === 'string' && parsedResponse.error) ||
+      undefined
+
+    if (message) {
+      return `HTTP ${statusCode}: ${message}`
+    }
+  } catch {
+    // Ignore JSON parsing errors and keep a sanitized plain text message.
+  }
+
+  const singleLineMessage: string = trimmedResponseText.replace(/\s+/g, ' ')
+  const shortMessage: string = singleLineMessage.slice(0, 140)
+  return `HTTP ${statusCode}: ${shortMessage}`
+}
+
+const waitBeforeRetry = (attempt: number): Promise<void> => {
+  return new Promise((resolve) => setTimeout(resolve, 350 * (attempt + 1)))
+}
+
+const uploadSingleFile = async (file: File, fullPathFilename: string): Promise<UploadResult> => {
+  try {
+    const individualFormData = new FormData()
+    individualFormData.append('bucketName', selectedBucket.value)
+    individualFormData.append('file', file)
+    individualFormData.set('pathFilename', fullPathFilename)
+
+    const response = await fetch(import.meta.env.VITE_API_BASE_URL + '/cloud-storage-s3/upload', {
+      method: 'POST',
+      headers: getAuthorizationHeader(),
+      body: individualFormData,
+    })
+
+    if (response.ok) {
+      return { success: true }
+    }
+
+    const responseText: string = await response.text()
+    return {
+      success: false,
+      statusCode: response.status,
+      errorMessage: getErrorMessageFromResponse(response.status, responseText),
+    }
+  } catch (error) {
+    const errorMessage: string = error instanceof Error ? error.message : 'Unknown network error'
+    return { success: false, errorMessage }
+  }
+}
+
+const uploadSingleFileWithRetry = async (file: File, fullPathFilename: string): Promise<UploadResult> => {
+  let lastResult: UploadResult = { success: false, errorMessage: 'Upload failed' }
+
+  for (let attempt = 0; attempt <= MAX_UPLOAD_RETRIES; attempt++) {
+    const result: UploadResult = await uploadSingleFile(file, fullPathFilename)
+    lastResult = result
+
+    if (result.success) {
+      return result
+    }
+
+    const canRetry: boolean =
+      attempt < MAX_UPLOAD_RETRIES &&
+      (result.statusCode === undefined || RETRYABLE_STATUS_CODES.has(result.statusCode))
+
+    if (!canRetry) {
+      return result
+    }
+
+    await waitBeforeRetry(attempt)
+  }
+
+  return lastResult
+}
+
 const handleFileUpload = async (event: Event): Promise<void> => {
   const target = event.target as HTMLInputElement
 
   if (target.files) {
-    const selectedFile: File = target.files[0]
-    const formData: FormData = new FormData()
-    formData.append('file', selectedFile) // 'file' est le nom de la clé pour le fichier
-    await uploadFileOrFolderToServer(formData)
+    const uploadItems: UploadItem[] = Array.from(target.files).map((file: File) => ({
+      file: file,
+      relativePath: file.name,
+    }))
+    await uploadFileOrFolderToServer(uploadItems)
     target.value = ''
   }
 }
@@ -1021,90 +1149,83 @@ const handleFolderUpload = async (event: Event): Promise<void> => {
   const target = event.target as HTMLInputElement
 
   if (target.files) {
-    const selectedFiles: File[] = Array.from(target.files)
-    const formData = new FormData()
-
-    selectedFiles.forEach((file) => {
-      // Utiliser webkitRelativePath pour le chemin relatif, si disponible
-      const path = file.webkitRelativePath || file.name
-      formData.append('files', file, path) // Troisième paramètre est le chemin relatif utilisé comme clé
-    })
-
-    await uploadFileOrFolderToServer(formData)
+    const uploadItems: UploadItem[] = Array.from(target.files).map((file: File) => ({
+      file: file,
+      relativePath: file.webkitRelativePath || file.name,
+    }))
+    await uploadFileOrFolderToServer(uploadItems)
     target.value = '' // Réinitialiser le champ de fichier après l'envoi
   }
 }
 
-const uploadFileOrFolderToServer = async (formData: FormData): Promise<void> => {
-  isLoadingUpload.value = true
-
-  let uploadedFilesKey = 'file'
-  if (formData.has('files')) {
-    uploadedFilesKey = 'files'
+const uploadFileOrFolderToServer = async (uploadItems: UploadItem[]): Promise<void> => {
+  if (uploadItems.length === 0) {
+    return
   }
-  const uploadedFiles = formData.getAll(uploadedFilesKey) as File[]
 
-  const promises = uploadedFiles.map(async (file: File): Promise<void> => {
-    let fullPathFilename = currentPath.value.join('/')
-    const individualFormData = new FormData()
+  isLoadingUpload.value = true
+  uploadStatusList.value = []
 
-    // Set bucketName current
-    individualFormData.append('bucketName', selectedBucket.value)
-    individualFormData.append('file', file)
-
-    if (fullPathFilename) {
-      fullPathFilename += '/' + file.name
-    } else {
-      fullPathFilename = file.name
-    }
-    individualFormData.set('pathFilename', fullPathFilename)
-
-    // Add initial status for the file
-    uploadStatusList.value.push({ filename: fullPathFilename, percentage: 0, status: 'uploading' })
-
-    try {
-      const response = await fetch(import.meta.env.VITE_API_BASE_URL + '/cloud-storage-s3/upload', {
-        method: 'POST',
-        headers: getAuthorizationHeader(),
-        body: individualFormData,
-      })
-
-      if (response.ok) {
-        updateFileStatus(fullPathFilename, 100, 'successful')
-      } else {
-        updateFileStatus(fullPathFilename, 100, 'failed')
-      }
-    } catch (error) {
-      console.error('Failed to upload:', error)
-      updateFileStatus(fullPathFilename, 100, 'failed')
+  const uploadQueue: Array<{ file: File; fullPathFilename: string }> = uploadItems.map((uploadItem: UploadItem) => {
+    return {
+      file: uploadItem.file,
+      fullPathFilename: buildUploadFullPath(uploadItem.relativePath),
     }
   })
 
-  // Wait for all the upload promises to finish
-  await Promise.all(promises)
+  uploadQueue.forEach((uploadEntry) => {
+    uploadStatusList.value.push({
+      filename: uploadEntry.fullPathFilename,
+      percentage: 0,
+      status: 'uploading',
+      errorMessage: '',
+    })
+  })
 
-  // Update number objects
-  const currentSelectedBucketName = selectedBucket.value
+  const failedFiles: string[] = []
+  const workersCount: number = Math.min(MAX_PARALLEL_UPLOADS, uploadQueue.length)
+  const workers: Promise<void>[] = Array.from({ length: workersCount }, async (): Promise<void> => {
+    while (uploadQueue.length > 0) {
+      const uploadEntry = uploadQueue.shift()
+      if (!uploadEntry) {
+        return
+      }
+
+      const uploadResult: UploadResult = await uploadSingleFileWithRetry(uploadEntry.file, uploadEntry.fullPathFilename)
+      if (uploadResult.success) {
+        updateFileStatus(uploadEntry.fullPathFilename, 100, 'successful')
+      } else {
+        const errorMessage: string = uploadResult.errorMessage || 'Upload failed'
+        updateFileStatus(uploadEntry.fullPathFilename, 100, 'failed', errorMessage)
+        failedFiles.push(`${uploadEntry.fullPathFilename} (${errorMessage})`)
+      }
+    }
+  })
+
+  await Promise.all(workers)
+
+  const currentSelectedBucketName: string = selectedBucket.value
   await fetchBuckets()
   selectedBucket.value = currentSelectedBucketName
-
-  // Update new files or folder
-  refreshFiles()
-
-  // Stop loader
+  await refreshFiles()
   isLoadingUpload.value = false
 
-  // Reset ListFileUpload
+  if (failedFiles.length > 0) {
+    notify.error(`${failedFiles.length} file(s) failed to upload`)
+    console.error('[CloudStorageS3] Upload failures:\n' + failedFiles.join('\n'))
+  }
+
   uploadStatusList.value = []
 }
 
-function updateFileStatus(filename: string, percentage: number, status: string) {
+function updateFileStatus(filename: string, percentage: number, status: string, errorMessage: string = '') {
   const index = uploadStatusList.value.findIndex((file) => file.filename === filename)
   if (index !== -1) {
     uploadStatusList.value[index] = {
       filename: filename,
       percentage: percentage,
       status: status,
+      errorMessage: errorMessage,
     }
   }
 }

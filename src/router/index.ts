@@ -7,6 +7,7 @@ import {
   RouteRecordName,
   RouteRecordRaw,
 } from 'vue-router'
+import axios from 'axios'
 import { useAuthStore } from '@/stores/auth.store'
 
 /* Layouts */
@@ -47,6 +48,7 @@ import IndexView from '@/views/IndexView.vue'
 import NotFoundView from '@/views/NotFoundView.vue'
 import MaintenanceWebSiteView from '@/views/MaintenanceWebSiteView.vue'
 import DownloadLauncherView from '@/views/download-launcher/DownloadLauncherView.vue'
+import BackendUnavailableView from '@/views/BackendUnavailableView.vue'
 
 /* Dashboard Views */
 import DashboardView from '@/views/dashboard/DashboardView.vue'
@@ -78,17 +80,36 @@ type RouteName = {
   [key: string]: string[]
 }
 
+const isBackendUnavailableError: (error: unknown) => boolean = (error: unknown): boolean => {
+  if (!axios.isAxiosError(error)) {
+    return false
+  }
+
+  const statusCode: number | undefined = error.response?.status
+  return statusCode === undefined || statusCode >= 500
+}
+
 // Middleware for maintenance mode
 const maintenanceMiddleware = async (
   to: RouteLocationNormalized,
   from: RouteLocationNormalized,
   next: NavigationGuardNext,
 ): Promise<void> => {
-  await useAuthStore().fetchUser()
-  const response: MaintenanceWebSiteResponse = await MaintenanceWebSiteService.isMaintenance()
-  if (response.is_maintenance && !useAuthStore().user?.isSupport) {
-    next({ name: 'maintenance' })
-  } else {
+  try {
+    await useAuthStore().fetchUser()
+    const response: MaintenanceWebSiteResponse = await MaintenanceWebSiteService.isMaintenance()
+    if (response.is_maintenance && !useAuthStore().user?.isSupport) {
+      next({ name: 'maintenance' })
+      return
+    }
+
+    next()
+  } catch (error: unknown) {
+    if (isBackendUnavailableError(error)) {
+      next({ name: 'backend-unavailable' })
+      return
+    }
+
     next()
   }
 }
@@ -98,11 +119,21 @@ const isNotMaintenanceMiddleware = async (
   from: RouteLocationNormalized,
   next: NavigationGuardNext,
 ): Promise<void> => {
-  await useAuthStore().fetchUser()
-  const response: MaintenanceWebSiteResponse = await MaintenanceWebSiteService.isMaintenance()
-  if (!response.is_maintenance && !useAuthStore().user?.isSupport) {
-    next({ name: 'home' })
-  } else {
+  try {
+    await useAuthStore().fetchUser()
+    const response: MaintenanceWebSiteResponse = await MaintenanceWebSiteService.isMaintenance()
+    if (!response.is_maintenance && !useAuthStore().user?.isSupport) {
+      next({ name: 'home' })
+      return
+    }
+
+    next()
+  } catch (error: unknown) {
+    if (isBackendUnavailableError(error)) {
+      next({ name: 'backend-unavailable' })
+      return
+    }
+
     next()
   }
 }
@@ -471,6 +502,11 @@ const routes: Readonly<RouteRecordRaw[]> = [
         beforeEnter: roleBasedAccessMiddleware,
       },
     ],
+  },
+  {
+    path: '/backend-unavailable',
+    name: 'backend-unavailable',
+    component: BackendUnavailableView,
   },
   {
     path: '/:pathMatch(.*)*',

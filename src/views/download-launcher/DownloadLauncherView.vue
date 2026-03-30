@@ -131,15 +131,15 @@ const downloads: DownloadConfig[] = [
   },
   {
     icon: 'linux',
-    title: 'Linux x86_64 (Universal)',
-    subtitle: '(Any distro, glibc 2.17+, kernel 3.2+)',
+    title: 'Linux x64 (Universal)',
+    subtitle: '(Any distro, glibc 2.35+)',
     typeFile: ['.AppImage'],
     nameFile: 'CrzGamesSetup_x86_64',
   },
   {
     icon: 'linux',
     title: 'Linux arm64 (Universal)',
-    subtitle: '(Any distro, glibc 2.17+, kernel 4.1+)',
+    subtitle: '(Any distro, glibc 2.35+)',
     typeFile: ['.AppImage'],
     nameFile: 'CrzGamesSetup_arm64',
   },
